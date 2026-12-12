@@ -29,3 +29,6 @@
 sysinfo.txt
 crashlytics-build.properties
 .DS_Store
+**/ThirdParty/
+**/ThirdParty.meta
+*.slnx
