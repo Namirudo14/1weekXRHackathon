@@ -5,9 +5,20 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 0
+    path: Assets/Namirudo/Scenes/Start.unity
+    guid: 6e46f9e810a7b48f8a94668051b9b8f0
+  - enabled: 1
+    path: Assets/Namirudo/Scenes/Game.unity
+    guid: 7b942c4ba7c8d4a0dbed4fe7c89d64e3
+  - enabled: 0
+    path: Assets/Namirudo/Scenes/End.unity
+    guid: 94a48657f310b4cafaaacc2fe06bff1a
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 35fd1d1e0130344de8805115bb9ab260, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 6a8964d14fb294d11ad1f680664fb1c6, type: 2}
   m_UseUCBPForAssetBundles: 0

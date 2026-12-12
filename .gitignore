@@ -29,3 +29,5 @@
 sysinfo.txt
 crashlytics-build.properties
 .DS_Store
+/.utmp/
+/TempAssembly.dll
