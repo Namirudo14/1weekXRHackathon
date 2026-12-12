@@ -29,6 +29,8 @@
 sysinfo.txt
 crashlytics-build.properties
 .DS_Store
+/.utmp/
+/TempAssembly.dll
 **/ThirdParty/
 **/ThirdParty.meta
 *.slnx
