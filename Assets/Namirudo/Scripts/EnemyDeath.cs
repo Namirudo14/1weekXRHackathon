@@ -3,28 +3,54 @@ using UnityEngine;
 using UnityEngine.Events;
 
 /// <summary>
-/// 敵のHPが0になったら、後ろに倒れて、沈みながら消える。
+/// 敵のHPが0になったときの「やられ」。
 /// 同じオブジェクトに付いている Health の「HPが0になった」合図で自動的に動く。
 ///
 /// 流れ:
 ///   ① 動きと当たり判定を止める
-///   ② 少し待つ(最後の被弾の光と揺れを見せるため)
-///   ③ 倒れる(スクリプトで回転させる or アニメーションを再生する)
+///   ② 少し待つ(最後の被弾の光と動きを見せるため)
+///   ③ Animatorに「Die」の合図を出す(Animatorを設定した敵だけ)
+///      +「後ろに倒れる」動き(Fall Backをオンにした敵だけ)
 ///   ④ 少し待つ
-///   ⑤ 沈みながら小さくなって消える
-///   ⑥ 「倒れ終わった」合図を出して、オブジェクトを非表示にする
+///   ⑤ やられエフェクトを出す(設定した敵だけ)
+///   ⑥ 消える(パッと消える/沈みながら小さくなる/小さくなる から選ぶ)
+///   ⑦ 「倒れ終わった」合図を出して、オブジェクトを非表示にする
 ///
-/// ★ = 倒れる動きを変えたいときに見る場所
+/// ★ = やられの動きを変えたいときに見る場所
 /// </summary>
+
 [RequireComponent(typeof(Health))]
 public class EnemyDeath : MonoBehaviour
 {
-    [Header("② 倒れる前に待つ時間")]
-    [Tooltip("HPが0になってから倒れ始めるまでの時間(秒)。最後の被弾の光と揺れを見せるため、揺れの時間より少し長くする")]
-    [SerializeField, Min(0f)] private float startDelay = 0.3f;
+    public enum VanishStyle
+    {
+        [Tooltip("パッと消える(エフェクトで弾けて消える敵向け)")]
+        Instant,
+        [Tooltip("沈みながら小さくなって消える")]
+        SinkAndShrink,
+        [Tooltip("その場で小さくなって消える")]
+        Shrink,
+    }
 
-    [Header("③ 倒れる(スクリプトで動かす場合)")]
-    [Tooltip("倒すオブジェクト。空なら自分自身。見た目のモデル部分を指定するのがおすすめ")]
+    [Header("② 倒れ始めるまでの時間")]
+    [Tooltip("HPが0になってから、やられが始まるまでの時間(秒)。最後の被弾の光と動きを見せるため")]
+    [SerializeField, Min(0f)] private float startDelay = 0.2f;
+
+    [Header("③ やられアニメーション(Animatorがある敵だけ)")]
+    [Tooltip("敵のAnimator(もちよもさんのPrefabに付いているもの)。空ならアニメーションの合図は出さない")]
+    [SerializeField] private Animator animator;
+
+    [Tooltip("やられアニメーションを始める合図(Trigger)の名前")]
+    [SerializeField] private string dieTriggerName = "Die";
+
+    [Tooltip("★やられアニメーションの長さ(秒)。これだけ待ってから次に進む。アニメーションがない敵は0")]
+    [SerializeField, Min(0f)] private float animationLength = 0f;
+
+    [Header("③ 後ろに倒れる(スクリプトで動かす)")]
+    [Tooltip("★スクリプトで後ろに倒すか。やられアニメーションがある敵や、エフェクトで消す敵はオフ")]
+    [SerializeField] private bool fallBack = false;
+
+    [Tooltip("倒すオブジェクト。敵の中の入れ物「Visual」を指定する(空なら自分自身)")]
     [SerializeField] private Transform modelRoot;
 
     [Tooltip("★倒れる角度(度)。マイナスで後ろ、プラスで前に倒れる。-90で真後ろに倒れる")]
@@ -38,28 +64,29 @@ public class EnemyDeath : MonoBehaviour
         new Keyframe(0f, 0f, 0f, 0f),
         new Keyframe(1f, 1f, 2.5f, 0f));
 
-    [Header("③ 倒れる(アニメーションを使う場合)")]
-    [Tooltip("★倒れるアニメーションを使うときだけ設定する。空ならスクリプトで回転させる")]
-    [SerializeField] private Animator animator;
+    [Header("④ 消える前に待つ時間")]
+    [Tooltip("③が終わってから、エフェクトを出して消えるまでの時間(秒)")]
+    [SerializeField, Min(0f)] private float waitBeforeVanish = 0f;
 
-    [Tooltip("Animatorの中の、倒れるアニメーションを始める合図(Trigger)の名前")]
-    [SerializeField] private string dieTriggerName = "Die";
+    [Header("⑤ やられエフェクト")]
+    [Tooltip("★消える瞬間に出すエフェクトのPrefab(もちよもさんが作るもの)。空なら出さない")]
+    [SerializeField] private GameObject deathEffectPrefab;
 
-    [Tooltip("倒れるアニメーションの長さ(秒)。これだけ待ってから消え始める")]
-    [SerializeField, Min(0f)] private float animationLength = 1.5f;
+    [Tooltip("エフェクトを出す位置のずれ(メートル)。敵の足元からの距離。体の真ん中なら (0, 1, 0) など")]
+    [SerializeField] private Vector3 effectOffset = new Vector3(0f, 1f, 0f);
 
-    [Header("④⑤ 消える")]
-    [Tooltip("倒れ終わってから消え始めるまでの時間(秒)")]
-    [SerializeField, Min(0f)] private float waitBeforeVanish = 0.3f;
+    [Tooltip("エフェクトを自動で消すまでの時間(秒)。0なら消さない(エフェクト側で消える場合)")]
+    [SerializeField, Min(0f)] private float effectLifetime = 3f;
 
-    [Tooltip("★消えるのにかかる時間(秒)")]
+    [Header("⑥ 消え方")]
+    [Tooltip("★消え方")]
+    [SerializeField] private VanishStyle vanishStyle = VanishStyle.Instant;
+
+    [Tooltip("★消えるのにかかる時間(秒)。Instantのときは使わない")]
     [SerializeField, Min(0.01f)] private float vanishDuration = 0.5f;
 
-    [Tooltip("★消えるときに沈む深さ(メートル)。0なら沈まない")]
+    [Tooltip("★SinkAndShrinkのとき、沈む深さ(メートル)")]
     [SerializeField, Min(0f)] private float sinkDistance = 0.3f;
-
-    [Tooltip("★消えるときに小さくなるか")]
-    [SerializeField] private bool shrink = true;
 
     [Tooltip("消えたあとオブジェクトを完全に削除するか。オフなら非表示にするだけ(リトライで使い回せる)")]
     [SerializeField] private bool destroyOnFinish = false;
@@ -71,8 +98,8 @@ public class EnemyDeath : MonoBehaviour
     [Tooltip("倒れたときに当たり判定を消すか(倒れた敵に弾が当たらないようにする)")]
     [SerializeField] private bool disableColliders = true;
 
-    [Header("⑥ イベント")]
-    [Tooltip("倒れて消え終わったとき。次の敵を出す処理や、勝利の処理につなぐ")]
+    [Header("⑦ イベント")]
+    [Tooltip("やられ終わって消えたとき。次の敵を出す処理や、勝利の処理につなぐ")]
     public UnityEvent onDeathFinished;
 
     public bool IsDying { get; private set; }
@@ -134,23 +161,32 @@ public class EnemyDeath : MonoBehaviour
             SetCollidersEnabled(false);
         }
 
-        // ② 最後の被弾の光と揺れを見せる間、待つ
+        // ② 最後の被弾の光と動きを見せる間、待つ
         if (startDelay > 0f)
         {
             yield return new WaitForSeconds(startDelay);
         }
 
-        // ③ 倒れる
+        // ③ やられアニメーションの合図を出す
         if (animator != null && !string.IsNullOrEmpty(dieTriggerName))
         {
-            // ★アニメーションを使う場合はこちら
             animator.SetTrigger(dieTriggerName);
-            yield return new WaitForSeconds(animationLength);
         }
-        else
+
+        // ③ 後ろに倒れる(オンの敵だけ)。アニメーションの長さと、倒れる時間の長いほうだけ待つ
+        if (fallBack)
         {
-            // ★スクリプトで回転させる場合はこちら(FallRoutineの中身)
+            float fallStartTime = Time.time;
             yield return FallRoutine();
+            float remaining = animationLength - (Time.time - fallStartTime);
+            if (remaining > 0f)
+            {
+                yield return new WaitForSeconds(remaining);
+            }
+        }
+        else if (animationLength > 0f)
+        {
+            yield return new WaitForSeconds(animationLength);
         }
 
         // ④ 少し待つ
@@ -159,10 +195,13 @@ public class EnemyDeath : MonoBehaviour
             yield return new WaitForSeconds(waitBeforeVanish);
         }
 
-        // ⑤ 消える
+        // ⑤ やられエフェクトを出す
+        SpawnDeathEffect();
+
+        // ⑥ 消える
         yield return VanishRoutine();
 
-        // ⑥ 終わり
+        // ⑦ 終わり
         onDeathFinished?.Invoke();
 
         if (destroyOnFinish)
@@ -176,7 +215,7 @@ public class EnemyDeath : MonoBehaviour
     }
 
     /// <summary>
-    /// ★倒れる動き。横向きの軸(左右の軸)を中心に回転させる。
+    /// ★後ろに倒れる動き。横向きの軸(左右の軸)を中心に回転させる。
     /// 横に倒したいときは Quaternion.Euler(0f, 0f, 角度) に変えると、左右に倒れる。
     /// </summary>
     private IEnumerator FallRoutine()
@@ -197,10 +236,34 @@ public class EnemyDeath : MonoBehaviour
     }
 
     /// <summary>
-    /// ★消える動き。沈みながら小さくなる。
+    /// ★やられエフェクトを出す。敵が消えてもエフェクトが残るように、敵の子にはしない。
+    /// </summary>
+    private void SpawnDeathEffect()
+    {
+        if (deathEffectPrefab == null)
+        {
+            return;
+        }
+
+        Vector3 position = transform.TransformPoint(effectOffset);
+        GameObject effect = Instantiate(deathEffectPrefab, position, transform.rotation);
+
+        if (effectLifetime > 0f)
+        {
+            Destroy(effect, effectLifetime);
+        }
+    }
+
+    /// <summary>
+    /// ★消える動き。
     /// </summary>
     private IEnumerator VanishRoutine()
     {
+        if (vanishStyle == VanishStyle.Instant)
+        {
+            yield break;
+        }
+
         Vector3 startPosition = modelRoot.position;
         Vector3 startScale = modelRoot.localScale;
         float elapsed = 0f;
@@ -209,11 +272,11 @@ public class EnemyDeath : MonoBehaviour
         {
             float progress = elapsed / vanishDuration;
 
-            modelRoot.position = startPosition + Vector3.down * (sinkDistance * progress);
-            if (shrink)
+            if (vanishStyle == VanishStyle.SinkAndShrink)
             {
-                modelRoot.localScale = Vector3.Lerp(startScale, Vector3.zero, progress);
+                modelRoot.position = startPosition + Vector3.down * (sinkDistance * progress);
             }
+            modelRoot.localScale = Vector3.Lerp(startScale, Vector3.zero, progress);
 
             elapsed += Time.deltaTime;
             yield return null;
@@ -221,7 +284,7 @@ public class EnemyDeath : MonoBehaviour
     }
 
     /// <summary>
-    /// 倒れる前の状態に戻す(リトライ用)。
+    /// やられる前の状態に戻す(リトライ用)。
     /// </summary>
     public void ResetEnemy()
     {
@@ -236,6 +299,10 @@ public class EnemyDeath : MonoBehaviour
         SetCollidersEnabled(true);
 
         gameObject.SetActive(true);
+        if (animator != null)
+        {
+            animator.Rebind(); // アニメーションを最初の状態(待機)に戻す
+        }
         health.ResetHealth();
     }
 

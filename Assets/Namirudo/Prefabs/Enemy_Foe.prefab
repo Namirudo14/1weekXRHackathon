@@ -105,10 +105,49 @@ MonoBehaviour:
   tintStrength: 0.8
   useEmission: 1
   emissionIntensity: 2
+  hitMotion: 0
   shakeTarget: {fileID: 4169927970397728038}
   shakeDuration: 0.4
+  knockbackDirection: 0
+  knockbackDistance: 0.08
+  knockbackCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 8
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.2
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   shakeAmplitude: 0.15
   shakeFrequency: 25
+  playHitAnimation: 0
+  animator: {fileID: 8920766481805223808}
+  hitTriggerName: Hit
   targetRenderers: []
 --- !u!114 &2371976379402868135
 MonoBehaviour:
@@ -123,6 +162,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyDeath
   startDelay: 0.3
+  animator: {fileID: 8920766481805223808}
+  dieTriggerName: Die
+  animationLength: 1.5
+  fallBack: 0
   modelRoot: {fileID: 3900933461241789060}
   fallAngle: -90
   fallDuration: 0.6
@@ -150,13 +193,13 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  animator: {fileID: 0}
-  dieTriggerName: Die
-  animationLength: 1.5
   waitBeforeVanish: 0.3
+  deathEffectPrefab: {fileID: 0}
+  effectOffset: {x: 0, y: 1, z: 0}
+  effectLifetime: 3
+  vanishStyle: 0
   vanishDuration: 0.5
   sinkDistance: 0.3
-  shrink: 1
   destroyOnFinish: 0
   disableOnDeath: []
   disableColliders: 1
@@ -246,5 +289,10 @@ PrefabInstance:
 --- !u!4 &8853727455260583029 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7649296374091828905, guid: 445314bf325074e3798c08d3e20cdb98, type: 3}
+  m_PrefabInstance: {fileID: 1223009531391601372}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &8920766481805223808 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 7725341774200524124, guid: 445314bf325074e3798c08d3e20cdb98, type: 3}
   m_PrefabInstance: {fileID: 1223009531391601372}
   m_PrefabAsset: {fileID: 0}
