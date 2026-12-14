@@ -411,6 +411,7 @@ GameObject:
   m_Component:
   - component: {fileID: 294719070}
   - component: {fileID: 294719069}
+  - component: {fileID: 294719071}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -442,12 +443,34 @@ Transform:
   m_GameObject: {fileID: 294719068}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.37209, y: 0.16195, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &294719071
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 294719068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d18d7c83536944dc891a5f1ceb1b718, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeatClock
+  bpm: 120
+  beatsPerBar: 4
+  startDelay: 1
+  playOnStart: 1
+  clickSource: {fileID: 0}
+  clickClip: {fileID: 0}
+  accentClip: {fileID: 0}
+  onBeat:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &303260333
 GameObject:
   m_ObjectHideFlags: 0
@@ -750,7 +773,7 @@ GameObject:
   - component: {fileID: 508034093}
   m_Layer: 0
   m_Name: '[BuildingBlock] Camera Rig'
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1574,6 +1597,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1980423479}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &1533666971 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4169927970397728038, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+  m_PrefabInstance: {fileID: 1996288488861472767}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1591385726
 GameObject:
   m_ObjectHideFlags: 0
@@ -1887,6 +1915,26 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: modelRoot
+      value: 
+      objectReference: {fileID: 1533666971}
+    - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: vanishStyle
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: animationLength
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: disableOnDeath.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: 'disableOnDeath.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1996288488861472770}
+    - target: {fileID: 2371976379402868135, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: onDeathFinished.m_PersistentCalls.m_Calls.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -1958,6 +2006,10 @@ PrefabInstance:
       propertyPath: playHitAnimation
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5133288903214320950, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      propertyPath: knockbackDistance
+      value: 0.3
+      objectReference: {fileID: 0}
     - target: {fileID: 5535499250974259280, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_Name
       value: Enemy_Foe
@@ -1977,8 +2029,49 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5535499250974259280, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+      insertIndex: 4
+      addedObject: {fileID: 1996288488861472770}
   m_SourcePrefab: {fileID: 100100000, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+--- !u!1 &1996288488861472768 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5535499250974259280, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+  m_PrefabInstance: {fileID: 1996288488861472767}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &1996288488861472769 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8920766481805223808, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
+  m_PrefabInstance: {fileID: 1996288488861472767}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1996288488861472770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1996288488861472768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8875b2ba7ea1b4c7aab8c26b8f4e1a7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAttack
+  beatClock: {fileID: 0}
+  playerHealth: {fileID: 0}
+  attackBeat: 4
+  attackEveryBars: 1
+  waitBarsAtStart: 2
+  damage: 1
+  animator: {fileID: 1996288488861472769}
+  attackTriggerName: Attack
+  attackEffectPrefab: {fileID: 0}
+  effectPoint: {fileID: 0}
+  effectLifetime: 2
+  audioSource: {fileID: 0}
+  attackSound: {fileID: 0}
+  onAttack:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
