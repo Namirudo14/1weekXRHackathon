@@ -57,7 +57,11 @@ public class EnemyAttack : MonoBehaviour
     [Tooltip("攻撃したとき")]
     public UnityEvent onAttack;
 
+    [Tooltip("プレイヤーにガードで防がれたとき")]
+    public UnityEvent onBlocked;
+
     private Health selfHealth;
+    private PlayerActions playerActions;
     private int barCount;
 
     private void Awake()
@@ -220,14 +224,26 @@ public class EnemyAttack : MonoBehaviour
             audioSource.PlayOneShot(attackSound);
         }
 
-        // ダメージ(α版はガードがないので、必ず当たる)
+        onAttack?.Invoke();
+
+        // プレイヤーがガードしていたら、ダメージを与えない
+        if (playerActions == null)
+        {
+            playerActions = FindAnyObjectByType<PlayerActions>();
+        }
+        if (playerActions != null && playerActions.IsGuarding)
+        {
+            Debug.Log($"{name} の攻撃!→ ガードで防いだ");
+            onBlocked?.Invoke();
+            return;
+        }
+
+        // ダメージ
         if (playerHealth != null)
         {
             playerHealth.TakeDamage(damage);
             Debug.Log($"{name} の攻撃!プレイヤーのHP:ハート{playerHealth.CurrentHearts}");
         }
-
-        onAttack?.Invoke();
     }
 
     // 再生中に、コンポーネント右上の「⋮」メニューから試せる(調整用)
