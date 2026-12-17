@@ -72,6 +72,22 @@ public class TelegraphGlow : MonoBehaviour
         if (rimMaterials.Count == 0)
         {
             Debug.Log($"{name}:縁が光るマテリアルが見つからないので、予兆の光は出しません(マスターハンドなら正常です)");
+
+            // ★原因を調べるために、見つかった見た目とマテリアルを全部書き出す
+            foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer)
+                {
+                    continue;
+                }
+                foreach (Material m in r.sharedMaterials)
+                {
+                    string shaderName = m != null && m.shader != null ? m.shader.name : "なし";
+                    bool hasIntensity = m != null && m.HasProperty(intensityPropertyName);
+                    bool hasColor = m != null && m.HasProperty(colorPropertyName);
+                    Debug.Log($"  見た目「{r.name}」:マテリアル「{(m != null ? m.name : "空")}」 シェーダー「{shaderName}」 {intensityPropertyName}={(hasIntensity ? "あり" : "なし")} {colorPropertyName}={(hasColor ? "あり" : "なし")}");
+                }
+            }
         }
 
         SetIntensity(0f);

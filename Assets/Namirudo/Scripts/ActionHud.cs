@@ -23,6 +23,9 @@ public class ActionHud : MonoBehaviour
     [SerializeField] private Color dotOffColor = new Color(1f, 1f, 1f, 0.25f);
     [SerializeField] private Color dotOnColor = Color.white;
 
+    [Tooltip("★3拍目(ポーズを判定する拍)の光り方")]
+    [SerializeField] private Color dotJudgeColor = new Color(0.3f, 0.9f, 1f, 1f);
+
     [Tooltip("4拍目(技が出る拍)の光り方")]
     [SerializeField] private Color dotActionColor = new Color(1f, 0.85f, 0.2f, 1f);
 
@@ -82,7 +85,9 @@ public class ActionHud : MonoBehaviour
             }
             bool on = i + 1 == current;
             bool isActionBeat = i == beatDots.Length - 1;
-            beatDots[i].color = on ? (isActionBeat ? dotActionColor : dotOnColor) : dotOffColor;
+            bool isJudgeBeat = i == beatDots.Length - 2;
+            Color onColor = isActionBeat ? dotActionColor : isJudgeBeat ? dotJudgeColor : dotOnColor;
+            beatDots[i].color = on ? onColor : dotOffColor;
         }
     }
 

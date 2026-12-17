@@ -31,6 +31,7 @@ public class Projectile : MonoBehaviour
     private int damage;
     private float age;
     private bool hasHit;
+    private bool launched;
 
     private void Awake()
     {
@@ -59,6 +60,7 @@ public class Projectile : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(direction);
         }
         damage = damageAmount;
+        launched = true;
         if (impactPrefab == null)
         {
             impactPrefab = fallbackImpactPrefab;
@@ -67,7 +69,8 @@ public class Projectile : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (hasHit)
+        // ★撃たれていない弾(エフェクトや手元の玉として置いたもの)は、動かない
+        if (hasHit || !launched)
         {
             return;
         }
@@ -83,7 +86,8 @@ public class Projectile : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (hasHit)
+        // ★撃たれていない弾は、当たってもダメージを与えない
+        if (hasHit || !launched)
         {
             return;
         }
