@@ -818,30 +818,37 @@ MonoBehaviour:
   enemies:
   - prefab: {fileID: 3351052534153124416, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
     bpm: 120
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 937129567cf3245c78f26795735f4074, type: 3}
     musicLoop: {fileID: 0}
-    firstBeatOffset: 4
+    firstBeatOffset: 4.25
     appearSound: {fileID: 8300000, guid: 64fb20861f5574a03b40b24aa9f7f4fd, type: 3}
   - prefab: {fileID: 5251388709856986508, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
     bpm: 140
-    music: {fileID: 0}
+    music: {fileID: 8300000, guid: 6a2262919910b4425804a2f2aee9b55e, type: 3}
     musicLoop: {fileID: 0}
     firstBeatOffset: 3.4286
     appearSound: {fileID: 8300000, guid: 64fb20861f5574a03b40b24aa9f7f4fd, type: 3}
   - prefab: {fileID: 7574825805330561294, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
     bpm: 160
-    music: {fileID: 0}
-    musicLoop: {fileID: 0}
+    music: {fileID: 8300000, guid: 8c3f9bbc6e8e441f68571768b56dde2c, type: 3}
+    musicLoop: {fileID: 8300000, guid: 4dde0a04cebfe44dbaf193475e17aa61, type: 3}
     firstBeatOffset: 3
     appearSound: {fileID: 8300000, guid: 190d164635b39488c9bce69f884125a3, type: 3}
+  spawnInFrontOfPlayer: 1
+  playerHead: {fileID: 0}
+  spawnDistance: 2.5
+  spawnHeight: 0
+  faceYawOffset: 0
   spawnPoint: {fileID: 294719070}
   riseDistance: 2
   riseDuration: 1.5
   appearEffectPrefab: {fileID: 0}
   appearEffectLifetime: 3
   waitBeforeFirstEnemy: 1
-  waitBetweenEnemies: 2
+  waitBetweenEnemies: 5
   waitBeforeMusic: 0.5
+  audioLatency: 0
+  musicFadeOutTime: 1.5
   waitBeforeWin: 1
   beatClock: {fileID: 0}
   playerActions: {fileID: 0}
@@ -1807,19 +1814,7 @@ MonoBehaviour:
   hitFeedback: {fileID: 0}
   onDamaged:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 508034095}
-        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
-        m_MethodName: PlayOneShot
-        m_Mode: 2
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.AudioClip, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onDied:
     m_PersistentCalls:
       m_Calls:
@@ -1863,7 +1858,7 @@ MonoBehaviour:
   fingerGunHoldTime: 0.15
   guardHoldTime: 0.2
   chargeHoldTime: 0.3
-  bigMoveHoldTime: 0.6
+  bigMoveHoldTime: 0.375
   poseGraceTime: 0.12
   aimAngle: 20
   shoulderOffset: {x: 0.15, y: -0.25, z: 0}
@@ -2386,13 +2381,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797608569}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 0.2, z: 2.5}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.2, z: -2.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &820407294
 GameObject:
   m_ObjectHideFlags: 0
@@ -2772,15 +2767,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalRotation.x
@@ -2788,7 +2783,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalRotation.z
@@ -2800,7 +2795,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1887826977745676371, guid: 7180b732ce54a488fbb01fb96d92e66f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -3384,6 +3379,7 @@ MonoBehaviour:
   - {fileID: 1826675893}
   dotOffColor: {r: 1, g: 1, b: 1, a: 0.25}
   dotOnColor: {r: 1, g: 1, b: 1, a: 1}
+  dotJudgeColor: {r: 0.3, g: 0.9, b: 1, a: 1}
   dotActionColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   judgeIndicator: {fileID: 1951308739}
   actionIcon: {fileID: 514929843}
@@ -3623,15 +3619,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalRotation.x
@@ -3639,7 +3635,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalRotation.z
@@ -3651,7 +3647,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4309216386394838225, guid: 0a1430bd9a4c24c65857823e4cd6bb04, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
@@ -5201,15 +5197,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 2.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalRotation.x
@@ -5217,7 +5213,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalRotation.z
@@ -5229,7 +5225,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 180
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8958523949079426975, guid: d2abb796583b542b68de0bc9d5cd3520, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
