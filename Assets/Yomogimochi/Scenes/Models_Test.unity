@@ -564,18 +564,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Free Pack - VR Hands ( Rigged )
       objectReference: {fileID: 0}
-    - target: {fileID: 7968396507593189288, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0.056
-      objectReference: {fileID: 0}
-    - target: {fileID: 7968396507593189288, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 86.867
-      objectReference: {fileID: 0}
-    - target: {fileID: 7968396507593189288, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 179.756
-      objectReference: {fileID: 0}
     - target: {fileID: 9168305819858316911, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
