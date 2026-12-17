@@ -1,0 +1,420 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5005361187051386899
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2753660282027306977}
+  m_Layer: 0
+  m_Name: visual
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2753660282027306977
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5005361187051386899}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2571668339376295048}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8170128053961187671
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2571668339376295048}
+  - component: {fileID: 6352240385775937395}
+  - component: {fileID: 1706810840433537515}
+  - component: {fileID: 5840637421080066577}
+  - component: {fileID: 6414301513710788225}
+  - component: {fileID: 3514233589611969170}
+  - component: {fileID: 3597852973905671260}
+  - component: {fileID: 6863285551585622856}
+  m_Layer: 0
+  m_Name: Enemy_Base
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2571668339376295048
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.12867, y: 0.83979, z: 2.28041}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2753660282027306977}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6352240385775937395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eab2cbfacb2e74be78ae3803494837fe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHearts: 6
+  hitFeedback: {fileID: 0}
+  onDamaged:
+    m_PersistentCalls:
+      m_Calls: []
+  onDied:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1706810840433537515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 077c3e09125ca4d5e82577907ac1220d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitFeedback
+  flashColor: {r: 1, g: 0.15, b: 0.15, a: 1}
+  flashDuration: 1
+  tintStrength: 0.8
+  useEmission: 1
+  emissionIntensity: 2
+  hitMotion: 0
+  shakeTarget: {fileID: 0}
+  shakeDuration: 0.6
+  knockbackDirection: 0
+  knockbackDistance: 0.08
+  knockbackCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.36249846
+      value: 0.9976082
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  shakeAmplitude: 0.05
+  shakeFrequency: 25
+  playHitAnimation: 0
+  animator: {fileID: 0}
+  hitTriggerName: Hit
+  targetRenderers: []
+--- !u!114 &5840637421080066577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8da2d1f44dd1b4d358d614e1fdd38f9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDeath
+  startDelay: 0.2
+  animator: {fileID: 0}
+  dieTriggerName: Die
+  animationLength: 0
+  fallBack: 0
+  modelRoot: {fileID: 0}
+  fallAngle: -90
+  fallDuration: 0.6
+  fallCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 2.5
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  waitBeforeVanish: 0
+  deathEffectPrefab: {fileID: 6436707521423572848, guid: 4a391d89e097a4883a65a7f127753b34, type: 3}
+  effectOffset: {x: 0, y: 1, z: 0}
+  effectLifetime: 3
+  vanishStyle: 0
+  vanishDuration: 0.5
+  sinkDistance: 0.3
+  destroyOnFinish: 0
+  disableOnDeath: []
+  disableColliders: 1
+  onDeathFinished:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &6414301513710788225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b3048728d81f4858a7a9e182e2bd971, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyBrain
+  beatClock: {fileID: 0}
+  decisionBeat: 1
+  telegraphBeat: 2
+  waitBarsAtStart: 2
+  fingerGunWeight: 50
+  guardWeight: 20
+  chargeWeight: 30
+  bigMoveChanceWhenReady: 0.7
+  handPowerForBigMove: 3
+  maxHandPower: 3
+  fingerGunDamage: 1
+  bigMoveDamage: 4
+  useTelegraph: 1
+  telegraphFingerGun: 1
+  telegraphGuard: 1
+  telegraphCharge: 1
+  telegraphBigMove: 1
+  telegraphPoint: {fileID: 0}
+  telegraphFingerGunPrefab: {fileID: 0}
+  telegraphGuardPrefab: {fileID: 0}
+  telegraphChargePrefab: {fileID: 0}
+  telegraphBigMovePrefab: {fileID: 0}
+  telegraphLifetime: 2
+  animator: {fileID: 0}
+  attackTriggerName: Attack
+  bigAttackTriggerName: AttackBig
+  fingerGunEffectPrefab: {fileID: 0}
+  bigMoveEffectPrefab: {fileID: 0}
+  guardEffectPrefab: {fileID: 0}
+  chargeEffectPrefab: {fileID: 0}
+  fingerGunBulletPrefab: {fileID: 0}
+  bigMoveBulletPrefab: {fileID: 0}
+  playerHitEffectPrefab: {fileID: 0}
+  shotSpeed: 8
+  shotDelay: 0
+  effectPoint: {fileID: 0}
+  effectLifetime: 2
+  audioSource: {fileID: 6863285551585622856}
+  fingerGunSound: {fileID: 0}
+  bigMoveSound: {fileID: 0}
+  guardSound: {fileID: 0}
+  chargeSound: {fileID: 0}
+  onActionDecided:
+    m_PersistentCalls:
+      m_Calls: []
+  onTelegraph:
+    m_PersistentCalls:
+      m_Calls: []
+  onTelegraphEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onHandPowerChanged:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &3514233589611969170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 729a782c310aa45db980a30f8ec94a9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TelegraphGlow
+  enemyBrain: {fileID: 0}
+  targetRenderers: []
+  glowMaterial: {fileID: 0}
+  colorPropertyName: _BaseColor
+  fingerGunColor: {r: 1, g: 0.9, b: 0.2, a: 1}
+  guardColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+  chargeColor: {r: 0.3, g: 1, b: 0.4, a: 1}
+  bigMoveColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+  fingerGunMaterial: {fileID: 0}
+  guardMaterial: {fileID: 0}
+  chargeMaterial: {fileID: 0}
+  bigMoveMaterial: {fileID: 0}
+--- !u!136 &3597852973905671260
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 1
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!82 &6863285551585622856
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8170128053961187671}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4

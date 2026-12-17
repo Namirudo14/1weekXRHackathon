@@ -7,23 +7,13 @@ using UnityEngine.Events;
 using UnityEngine.InputSystem;
 #endif
 
-/// <summary>プレイヤーが出す技</summary>
-public enum PlayerAction
-{
-    None,
-    FingerGun,
-    Guard,
-    Charge,
-    BigMove,
-}
-
 /// <summary>
 /// プレイヤーの技(指銃・ガード・溜め・大技)を判定して実行する。
 ///
 /// 流れ(1小節ごと):
 ///   ① 判定の時間(初期値 2.5〜3.5拍)の間に、決めた秒数以上ポーズを続けたら、その技を「成功」にする
 ///   ② 判定の時間が終わったら、成功した技の中から1つを選ぶ(優先順位:ガード > 溜め > 大技 > 指銃)
-///   ③ 4拍目に技を実行する
+///   ③ 4拍目に、BattleResolver(結果を決める仕組み)が敵の技と比べて結果を決め、ApplyResult を呼ぶ
 ///
 /// ポーズの形(Interaction SDKの部品で判定する):
 ///   ・指銃:親指を伸ばし、中指・薬指・小指を握る(人差し指は見ない)+その手を敵に向ける
@@ -93,7 +83,10 @@ public class PlayerActions : MonoBehaviour
     [SerializeField, Min(0f)] private float chargeHoldTime = 0.3f;
 
     [Tooltip("大技のポーズを何秒続けたら成功にするか")]
-    [SerializeField, Min(0f)] private float bigMoveHoldTime = 0.3f;
+    [SerializeField, Min(0f)] private float bigMoveHoldTime = 0.6f;
+
+    [Tooltip("★ポーズが一瞬途切れても、この秒数以内に戻れば「続いている」とみなす(手の認識のちらつき対策)")]
+    [SerializeField, Min(0f)] private float poseGraceTime = 0.12f;
 
     // ─────────────────────────────────────────────
     [Header("Aim")]
@@ -128,8 +121,26 @@ public class PlayerActions : MonoBehaviour
     [Tooltip("ハンドパワーの最大数")]
     [SerializeField, Min(1)] private int maxHandPower = 3;
 
-    [Tooltip("ハンドパワーが溜まっているとき、右手の指銃も大技にするか。外すと、指銃の形のときは指銃を優先する")]
-    [SerializeField] private bool bigMoveOverridesRightFingerGun = true;
+    [Tooltip("ハンドパワーが溜まっているとき、右手の指銃も大技にするか。外すと、指銃の形のときは指銃を優先する(Big Move Excludes Finger Gun を外したときだけ関係する)")]
+    [SerializeField] private bool bigMoveOverridesRightFingerGun = false;
+
+    // ─────────────────────────────────────────────
+    // ★大技のポーズ:下の条件を満たせば、あとはプレイヤーの好きなポーズでOK
+    [Header("Big Move Pose (free pose + conditions)")]
+    [Tooltip("★条件1:右手を前に出して、敵に向けていること(ビームの照準に使う)")]
+    [SerializeField] private bool bigMoveRequiresAim = true;
+
+    [Tooltip("★条件2(空でもよい):右手の形の条件。例:「人差し指が伸びている」だけを決めた Shape を入れる。空なら形は自由")]
+    [SerializeField, Interface(typeof(IActiveState))] private Object rightBigMoveShape;
+
+    [Tooltip("★条件3:指銃の形ではないこと(指銃と混ざらないようにする)")]
+    [SerializeField] private bool bigMoveExcludesFingerGun = true;
+
+    [Tooltip("★両手の大技(かめはめ波など)を使えるようにするか。ハンドパワーが満タンのとき、両手を近づけて手のひらを前に向けると、ガードではなく大技になる")]
+    [SerializeField] private bool allowTwoHandBigMove = true;
+
+    [Tooltip("★両手の大技とみなす、両手の距離(メートル)。これより離れていればガード")]
+    [SerializeField, Min(0f)] private float twoHandBigMoveMaxDistance = 0.2f;
 
     // ─────────────────────────────────────────────
     [Header("Damage (1 = half heart)")]
@@ -146,6 +157,21 @@ public class PlayerActions : MonoBehaviour
 
     [Tooltip("敵に当たったときのエフェクトのPrefab")]
     [SerializeField] private GameObject impactPrefab;
+
+    [Tooltip("★撃った瞬間に手元に出るエフェクト(Shot_Player)")]
+    [SerializeField] private GameObject muzzleEffectPrefab;
+
+    [Tooltip("★ガードされたときや相殺されたときの、見た目だけの弾の速さ(メートル/秒)")]
+    [SerializeField, Min(0.1f)] private float visualShotSpeed = 12f;
+
+    [Tooltip("★ガードのエフェクト(バリア)のPrefab。自分の目の前に出る")]
+    [SerializeField] private GameObject guardEffectPrefab;
+
+    [Tooltip("★ガードのエフェクトを出す位置(目からの距離。メートル)")]
+    [SerializeField, Min(0f)] private float guardEffectDistance = 0.5f;
+
+    [Tooltip("★溜めのエフェクト(オーラ)のPrefab。両手の間に出る")]
+    [SerializeField] private GameObject chargeEffectPrefab;
 
     [Tooltip("弾が敵に届くまでの時間(秒)")]
     [SerializeField, Min(0.01f)] private float bulletTravelTime = 0.15f;
@@ -186,10 +212,10 @@ public class PlayerActions : MonoBehaviour
     // ─────────────────────────────────────────────
     [Header("Events")]
     [Tooltip("技が決まったとき(判定の時間の終わり)")]
-    public UnityEvent<PlayerAction> onActionDecided;
+    public UnityEvent<BattleAction> onActionDecided;
 
     [Tooltip("技を出したとき(4拍目)")]
-    public UnityEvent<PlayerAction> onActionPerformed;
+    public UnityEvent<BattleAction> onActionPerformed;
 
     [Tooltip("ハンドパワーが変わったとき(引数:今の数, 最大数)。溜めゲージの表示に使う")]
     public UnityEvent<int, int> onHandPowerChanged;
@@ -197,10 +223,10 @@ public class PlayerActions : MonoBehaviour
     // ===== 外から見られる状態 =====
 
     /// <summary>この小節で出す技(判定の時間が終わるまでは None)</summary>
-    public PlayerAction CurrentAction { get; private set; }
+    public BattleAction CurrentAction { get; private set; }
 
     /// <summary>この小節でガードしているか(敵の攻撃を防ぐ)</summary>
-    public bool IsGuarding => CurrentAction == PlayerAction.Guard;
+    public bool IsGuarding => CurrentAction == BattleAction.Guard;
 
     /// <summary>今のハンドパワー</summary>
     public int HandPower { get; private set; }
@@ -213,6 +239,9 @@ public class PlayerActions : MonoBehaviour
 
     // 続けている秒数
     private float leftFingerGunHeld, rightFingerGunHeld, guardHeld, chargeHeld, bigMoveHeld;
+
+    // ★ポーズが途切れてからの時間(ちらつき対策)
+    private float leftFingerGunMissing, rightFingerGunMissing, guardMissing, chargeMissing, bigMoveMissing;
 
     // この小節で成功したか
     private bool leftFingerGunOk, rightFingerGunOk, guardOk, chargeOk, bigMoveOk;
@@ -312,30 +341,73 @@ public class PlayerActions : MonoBehaviour
         rawLeftFingerGun = (rawLeftFingerGunShape && leftAim) || keyLeftFingerGun;
         rawRightFingerGun = (rawRightFingerGunShape && rightAim) || keyRightFingerGun;
 
-        // ガード:両手パー+両方の手のひらが前
-        bool guardPose = leftOpen && rightOpen && leftPalmFwd && rightPalmFwd;
-        rawGuard = guardPose || keyGuard;
-
-        // 溜め:両手パー+手のひらが前を向いていない+両手が近い
-        bool handsClose = false;
+        // 両手の距離
+        float handDistance = float.MaxValue;
         if (leftHand != null && rightHand != null)
         {
-            float distance = Vector3.Distance(leftHand.position, rightHand.position);
-            handsClose = distance >= chargeHandDistanceMin && distance <= chargeHandDistanceMax;
+            handDistance = Vector3.Distance(leftHand.position, rightHand.position);
         }
+
+        // ガードの形:両手パー+両方の手のひらが前
+        bool guardPose = leftOpen && rightOpen && leftPalmFwd && rightPalmFwd;
+
+        // ★両手の大技(かめはめ波など):ハンドパワー満タン+ガードの形+両手が近い+両手の真ん中を敵に向けている
+        bool twoHandBigMove = false;
+        if (allowTwoHandBigMove && guardPose && HandPower >= handPowerForBigMove
+            && handDistance <= twoHandBigMoveMaxDistance)
+        {
+            Vector3 middle = (leftHand.position + rightHand.position) * 0.5f;
+            twoHandBigMove = !bigMoveRequiresAim || IsAimingFrom(middle, 0f);
+        }
+
+        // ガード:ガードの形(両手の大技になっているときは除く)
+        rawGuard = (guardPose && !twoHandBigMove) || keyGuard;
+
+        // 溜め:両手パー+手のひらが前を向いていない+両手が近い
+        bool handsClose = handDistance >= chargeHandDistanceMin && handDistance <= chargeHandDistanceMax;
         rawCharge = (leftOpen && rightOpen && !leftPalmFwd && !rightPalmFwd && handsClose) || keyCharge;
 
-        // 大技:右手を敵に向けている(形は自由)
-        rawBigMove = rightAim || keyBigMove;
+        // ★片手の大技:条件を満たしていれば、あとは好きなポーズでOK
+        //   条件1:右手を敵に向けている(オンのとき)
+        //   条件2:右手の形の条件を満たしている(欄が空なら形は自由)
+        //   条件3:右手が指銃の形ではない(オンのとき)
+        //   条件4:ガードの形ではない
+        bool oneHandBigMove =
+            (!bigMoveRequiresAim || rightAim) &&
+            (rightBigMoveShape == null || IsActive(rightBigMoveShape)) &&
+            (!bigMoveExcludesFingerGun || !rawRightFingerGunShape) &&
+            !guardPose;
+        rawBigMove = oneHandBigMove || twoHandBigMove || keyBigMove;
     }
 
     private void UpdateHoldTimes(float deltaTime)
     {
-        leftFingerGunHeld = rawLeftFingerGun ? leftFingerGunHeld + deltaTime : 0f;
-        rightFingerGunHeld = rawRightFingerGun ? rightFingerGunHeld + deltaTime : 0f;
-        guardHeld = rawGuard ? guardHeld + deltaTime : 0f;
-        chargeHeld = rawCharge ? chargeHeld + deltaTime : 0f;
-        bigMoveHeld = rawBigMove ? bigMoveHeld + deltaTime : 0f;
+        Track(rawLeftFingerGun, ref leftFingerGunHeld, ref leftFingerGunMissing, deltaTime);
+        Track(rawRightFingerGun, ref rightFingerGunHeld, ref rightFingerGunMissing, deltaTime);
+        Track(rawGuard, ref guardHeld, ref guardMissing, deltaTime);
+        Track(rawCharge, ref chargeHeld, ref chargeMissing, deltaTime);
+        Track(rawBigMove, ref bigMoveHeld, ref bigMoveMissing, deltaTime);
+    }
+
+    /// <summary>
+    /// ★ポーズを続けた時間を数える。
+    /// 一瞬途切れても、poseGraceTime 以内に戻れば数え直さない(ちらつき対策)。
+    /// </summary>
+    private void Track(bool on, ref float held, ref float missing, float deltaTime)
+    {
+        if (on)
+        {
+            held += deltaTime;
+            missing = 0f;
+        }
+        else
+        {
+            missing += deltaTime;
+            if (missing > poseGraceTime)
+            {
+                held = 0f;
+            }
+        }
     }
 
     private static bool IsActive(Object state)
@@ -349,13 +421,22 @@ public class PlayerActions : MonoBehaviour
     /// </summary>
     private bool IsAiming(Transform hand, float side)
     {
-        if (hand == null || head == null || target == null)
+        return hand != null && IsAimingFrom(hand.position, side);
+    }
+
+    /// <summary>
+    /// その位置(手、または両手の真ん中)を敵に向けているか。
+    /// side:右手=1、左手=-1、両手の真ん中=0(胸の真ん中から見る)
+    /// </summary>
+    private bool IsAimingFrom(Vector3 handPosition, float side)
+    {
+        if (head == null || target == null)
         {
             return false;
         }
 
         Vector3 shoulder = head.TransformPoint(new Vector3(shoulderOffset.x * side, shoulderOffset.y, shoulderOffset.z));
-        Vector3 toHand = hand.position - shoulder;
+        Vector3 toHand = handPosition - shoulder;
         if (toHand.magnitude < minArmReach)
         {
             return false;
@@ -395,23 +476,23 @@ public class PlayerActions : MonoBehaviour
 
         if (guardOk)
         {
-            CurrentAction = PlayerAction.Guard;
+            CurrentAction = BattleAction.Guard;
         }
         else if (chargeOk)
         {
-            CurrentAction = PlayerAction.Charge;
+            CurrentAction = BattleAction.Charge;
         }
         else if (canBigMove && (bigMoveOverridesRightFingerGun || !fingerGunOk))
         {
-            CurrentAction = PlayerAction.BigMove;
+            CurrentAction = BattleAction.BigMove;
         }
         else if (fingerGunOk)
         {
-            CurrentAction = PlayerAction.FingerGun;
+            CurrentAction = BattleAction.FingerGun;
         }
         else
         {
-            CurrentAction = PlayerAction.None;
+            CurrentAction = BattleAction.None;
         }
 
         Debug.Log($"判定:{ActionName(CurrentAction)}");
@@ -423,16 +504,7 @@ public class PlayerActions : MonoBehaviour
 
     private void OnBeat(int beatInBar)
     {
-        if (beatInBar == actionBeat)
-        {
-            if (!decidedThisBar)
-            {
-                Decide();
-            }
-            Perform(CurrentAction);
-        }
-
-        // 次の小節のためにリセットする(ガードは次の小節の1拍目まで続く)
+        // 次の小節のためにリセットする(4拍目の結果が出たあと、次の小節の1拍目で消す)
         if (beatInBar == 1)
         {
             ResetBar();
@@ -441,39 +513,182 @@ public class PlayerActions : MonoBehaviour
 
     private void ResetBar()
     {
-        CurrentAction = PlayerAction.None;
+        CurrentAction = BattleAction.None;
         decidedThisBar = false;
         leftFingerGunOk = rightFingerGunOk = guardOk = chargeOk = bigMoveOk = false;
     }
 
-    private void Perform(PlayerAction action)
+    /// <summary>
+    /// この小節の技がまだ決まっていなければ、今すぐ決める(BattleResolver から呼ぶ)。
+    /// </summary>
+    public BattleAction EnsureDecided()
     {
+        if (!decidedThisBar)
+        {
+            Decide();
+        }
+        return CurrentAction;
+    }
+
+    /// <summary>
+    /// ③ 結果に合わせて技を出す(BattleResolver から4拍目に呼ぶ)。
+    /// </summary>
+    /// <param name="shot">★自分の攻撃がどうなったか(当たった・ガードされた・相殺された)</param>
+    /// <param name="hitByEnemy">★敵の攻撃を受けたか(受けたら溜めは失敗する)</param>
+    /// <param name="stopPoint">★ガードされた/相殺されたときに、弾が消える場所</param>
+    public void ApplyResult(ShotResult shot, bool hitByEnemy, Vector3 stopPoint)
+    {
+        BattleAction action = CurrentAction;
+
         switch (action)
         {
-            case PlayerAction.FingerGun:
+            case BattleAction.FingerGun:
+            {
                 // 右手が成功していれば右手から、そうでなければ左手から撃つ
-                Shoot(rightFingerGunOk ? rightHand : leftHand, rightFingerGunOk ? 1f : -1f, fingerGunDamage, bulletPrefab, fingerGunSound);
+                Transform hand = rightFingerGunOk ? rightHand : leftHand;
+                float side = rightFingerGunOk ? 1f : -1f;
+                Attack(shot, hand, side, fingerGunDamage, bulletPrefab, fingerGunSound, stopPoint);
                 break;
+            }
 
-            case PlayerAction.BigMove:
+            case BattleAction.BigMove:
                 SetHandPower(HandPower - handPowerForBigMove);
-                Shoot(rightHand, 1f, bigMoveDamage, bigMovePrefab != null ? bigMovePrefab : bulletPrefab, bigMoveSound);
+                Attack(shot, rightHand, 1f, bigMoveDamage, bigMovePrefab != null ? bigMovePrefab : bulletPrefab, bigMoveSound, stopPoint);
                 break;
 
-            case PlayerAction.Charge:
-                SetHandPower(HandPower + 1);
-                PlaySound(chargeSound);
-                Debug.Log($"溜め!ハンドパワー:{HandPower} / {maxHandPower}");
+            case BattleAction.Charge:
+                // ★攻撃を受けたら溜めは失敗(ハンドパワーは増えない)
+                if (hitByEnemy)
+                {
+                    Debug.Log($"攻撃を受けて溜めに失敗…自分のハンドパワー:{HandPower} / {maxHandPower}");
+                }
+                else
+                {
+                    SetHandPower(HandPower + 1);
+                    PlaySound(chargeSound);
+                    SpawnChargeEffect();
+                    Debug.Log($"溜め!自分のハンドパワー:{HandPower} / {maxHandPower}");
+                }
                 break;
 
-            case PlayerAction.Guard:
-                // 防ぐ処理は、敵の攻撃(EnemyAttack)のほうで IsGuarding を見て行う
+            case BattleAction.Guard:
                 PlaySound(guardSound);
+                SpawnGuardEffect();
                 break;
         }
 
         onActionPerformed?.Invoke(action);
     }
+
+    /// <summary>
+    /// ★攻撃する。当たるなら当たり判定つきの弾、ガード・相殺なら見た目だけの弾を、止まる場所まで飛ばす
+    /// </summary>
+    private void Attack(ShotResult shot, Transform hand, float side, int damage, GameObject prefab, AudioClip sound, Vector3 stopPoint)
+    {
+        SpawnMuzzleEffect(hand);
+
+        if (shot == ShotResult.Hit)
+        {
+            Shoot(hand, side, damage, prefab, sound);
+            return;
+        }
+
+        // ガードされた・相殺された:見た目だけの弾を、止まる場所まで飛ばす
+        PlaySound(sound);
+        VisualShot.Fire(prefab, GetHandPosition(hand), stopPoint, visualShotSpeed, null, effectLifetime, null);
+    }
+
+    /// <summary>★撃った瞬間のエフェクトを手元に出す</summary>
+    private void SpawnMuzzleEffect(Transform hand)
+    {
+        if (muzzleEffectPrefab == null || hand == null)
+        {
+            return;
+        }
+        Vector3 from = GetHandPosition(hand);
+        Vector3 to = target != null ? target.transform.TransformPoint(targetOffset) : from + (head != null ? head.forward : Vector3.forward);
+        GameObject effect = Instantiate(muzzleEffectPrefab, from, Quaternion.LookRotation(to - from));
+        if (effectLifetime > 0f)
+        {
+            Destroy(effect, effectLifetime);
+        }
+    }
+
+    /// <summary>★敵の弾が当たる場所(顔の少し前・下)</summary>
+    public Vector3 HitPoint
+    {
+        get
+        {
+            if (head == null)
+            {
+                return transform.position + Vector3.up * 1.4f;
+            }
+            return head.position + FlatForward() * 0.35f - Vector3.up * 0.15f;
+        }
+    }
+
+    /// <summary>★ガードのバリアが出る場所(敵の弾がここで止まる)</summary>
+    public Vector3 GuardPoint => head != null ? head.position + FlatForward() * guardEffectDistance : HitPoint;
+
+    private Vector3 FlatForward()
+    {
+        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+        return forward == Vector3.zero ? head.forward : forward;
+    }
+
+    /// <summary>★ガードのバリアを、目の前に出す</summary>
+    private void SpawnGuardEffect()
+    {
+        if (guardEffectPrefab == null || head == null)
+        {
+            return;
+        }
+        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+        if (forward == Vector3.zero)
+        {
+            forward = head.forward;
+        }
+        Vector3 position = head.position + forward * guardEffectDistance;
+        GameObject effect = Instantiate(guardEffectPrefab, position, Quaternion.LookRotation(forward));
+        if (effectLifetime > 0f)
+        {
+            Destroy(effect, effectLifetime);
+        }
+    }
+
+    /// <summary>★溜めのオーラを、両手の間に出す</summary>
+    private void SpawnChargeEffect()
+    {
+        if (chargeEffectPrefab == null)
+        {
+            return;
+        }
+        Vector3 position;
+        if (leftHand != null && rightHand != null)
+        {
+            position = (leftHand.position + rightHand.position) * 0.5f;
+        }
+        else if (head != null)
+        {
+            position = head.position + head.forward * 0.4f - Vector3.up * 0.3f;
+        }
+        else
+        {
+            return;
+        }
+        GameObject effect = Instantiate(chargeEffectPrefab, position, Quaternion.identity);
+        if (effectLifetime > 0f)
+        {
+            Destroy(effect, effectLifetime);
+        }
+    }
+
+    /// <summary>ハンドパワーの最大数</summary>
+    public int MaxHandPower => maxHandPower;
+
+    /// <summary>★大技の構えがどこまで進んだか(0〜1)。UIで「溜まっていく輪」などを見せるのに使う</summary>
+    public float BigMoveHoldProgress =>
+        HandPower >= handPowerForBigMove && bigMoveHoldTime > 0f ? Mathf.Clamp01(bigMoveHeld / bigMoveHoldTime) : 0f;
 
     private void SetHandPower(int value)
     {
@@ -645,14 +860,14 @@ public class PlayerActions : MonoBehaviour
 
     private static string Mark(bool on) => on ? "O" : "-";
 
-    private static string ActionName(PlayerAction action)
+    private static string ActionName(BattleAction action)
     {
         switch (action)
         {
-            case PlayerAction.FingerGun: return "指銃";
-            case PlayerAction.Guard: return "ガード";
-            case PlayerAction.Charge: return "溜め";
-            case PlayerAction.BigMove: return "大技";
+            case BattleAction.FingerGun: return "指銃";
+            case BattleAction.Guard: return "ガード";
+            case BattleAction.Charge: return "溜め";
+            case BattleAction.BigMove: return "大技";
             default: return "なし";
         }
     }

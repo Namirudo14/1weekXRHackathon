@@ -10,7 +10,6 @@ using UnityEngine;
 /// 敵のダメージ処理(Health)から OnHit() が呼ばれると動く。
 /// 色・時間・動きの大きさはすべてInspectorで調整できる。
 /// </summary>
-
 [DisallowMultipleComponent]
 public class EnemyHitFeedback : MonoBehaviour
 {
@@ -52,7 +51,7 @@ public class EnemyHitFeedback : MonoBehaviour
     [Tooltip("当たったときの動き方")]
     [SerializeField] private HitMotion hitMotion = HitMotion.Knockback;
 
-    [Tooltip("動かすオブジェクト。敵の中の入れ物「Visual」を指定する(空なら自分自身)")]
+    [Tooltip("動かすオブジェクト。★空なら子の「visual」を自動で使う")]
     [SerializeField] private Transform shakeTarget;
 
     [Tooltip("動いている時間(秒)")]
@@ -80,7 +79,7 @@ public class EnemyHitFeedback : MonoBehaviour
     [Tooltip("被弾アニメーションを再生するか。アニメーションがない敵はオフのまま")]
     [SerializeField] private bool playHitAnimation = false;
 
-    [Tooltip("敵のAnimator(もちよもさんのPrefabに付いているもの)")]
+    [Tooltip("敵のAnimator(もちよもさんのPrefabに付いているもの)。★空なら子の中から自動で探す")]
     [SerializeField] private Animator animator;
 
     [Tooltip("被弾アニメーションを始める合図(Trigger)の名前")]
@@ -111,13 +110,32 @@ public class EnemyHitFeedback : MonoBehaviour
     private Coroutine motionRoutine;
     private Vector3 motionBasePosition;
 
+    /// <summary>★子の中から「visual」という名前のオブジェクトを探す。なければ自分自身</summary>
+    public static Transform FindVisual(Transform root)
+    {
+        foreach (Transform child in root)
+        {
+            if (string.Equals(child.name, "visual", System.StringComparison.OrdinalIgnoreCase))
+            {
+                return child;
+            }
+        }
+        return root;
+    }
+
     private void Awake()
     {
         block = new MaterialPropertyBlock();
 
+        // ★空なら、子の「visual」を自動で使う(なければ自分自身)
         if (shakeTarget == null)
         {
-            shakeTarget = transform;
+            shakeTarget = FindVisual(transform);
+        }
+        // ★空なら、子の中から Animator を自動で探す
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>(true);
         }
 
         if (targetRenderers == null || targetRenderers.Length == 0)

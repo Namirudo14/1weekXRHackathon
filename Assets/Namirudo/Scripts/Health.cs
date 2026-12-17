@@ -13,7 +13,7 @@ public class Health : MonoBehaviour
     [Tooltip("最大HP(ハートの数)。0.5刻みで設定できる。敵=5、プレイヤー=6")]
     [SerializeField, Min(0.5f)] private float maxHearts = 5f;
 
-    [Tooltip("被弾演出(敵だけ設定する。プレイヤーは空でOK)")]
+    [Tooltip("被弾演出。★空なら同じオブジェクトの Enemy Hit Feedback を自動で使う")]
     [SerializeField] private EnemyHitFeedback hitFeedback;
 
     [Header("イベント")]
@@ -31,6 +31,12 @@ public class Health : MonoBehaviour
     private void Awake()
     {
         CurrentUnits = MaxUnits;
+
+        // ★空なら、同じオブジェクトの被弾演出を自動で使う(プレイヤーには付いていないので空のまま)
+        if (hitFeedback == null)
+        {
+            hitFeedback = GetComponent<EnemyHitFeedback>();
+        }
     }
 
     /// <summary>
