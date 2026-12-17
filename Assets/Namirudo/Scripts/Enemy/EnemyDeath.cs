@@ -18,7 +18,6 @@ using UnityEngine.Events;
 ///
 /// ★ = やられの動きを変えたいときに見る場所
 /// </summary>
-
 [RequireComponent(typeof(Health))]
 public class EnemyDeath : MonoBehaviour
 {
@@ -37,7 +36,7 @@ public class EnemyDeath : MonoBehaviour
     [SerializeField, Min(0f)] private float startDelay = 0.2f;
 
     [Header("③ やられアニメーション(Animatorがある敵だけ)")]
-    [Tooltip("敵のAnimator(もちよもさんのPrefabに付いているもの)。空ならアニメーションの合図は出さない")]
+    [Tooltip("敵のAnimator(もちよもさんのPrefabに付いているもの)。★空なら子の中から自動で探す")]
     [SerializeField] private Animator animator;
 
     [Tooltip("やられアニメーションを始める合図(Trigger)の名前")]
@@ -50,7 +49,7 @@ public class EnemyDeath : MonoBehaviour
     [Tooltip("★スクリプトで後ろに倒すか。やられアニメーションがある敵や、エフェクトで消す敵はオフ")]
     [SerializeField] private bool fallBack = false;
 
-    [Tooltip("倒すオブジェクト。敵の中の入れ物「Visual」を指定する(空なら自分自身)")]
+    [Tooltip("倒すオブジェクト。★空なら子の「visual」を自動で使う")]
     [SerializeField] private Transform modelRoot;
 
     [Tooltip("★倒れる角度(度)。マイナスで後ろ、プラスで前に倒れる。-90で真後ろに倒れる")]
@@ -113,9 +112,16 @@ public class EnemyDeath : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Health>();
+
+        // ★空なら、子の「visual」を自動で使う(なければ自分自身)
         if (modelRoot == null)
         {
-            modelRoot = transform;
+            modelRoot = EnemyHitFeedback.FindVisual(transform);
+        }
+        // ★空なら、子の中から Animator を自動で探す
+        if (animator == null)
+        {
+            animator = GetComponentInChildren<Animator>(true);
         }
 
         colliders = GetComponentsInChildren<Collider>(true);
