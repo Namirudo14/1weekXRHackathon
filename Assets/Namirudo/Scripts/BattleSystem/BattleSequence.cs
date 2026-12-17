@@ -27,18 +27,44 @@ public class BattleSequence : MonoBehaviour
         [Tooltip("この敵と戦うときのBPM(曲のBPMと同じにする)")]
         [Min(30f)] public float bpm = 120f;
 
-        [Tooltip("この敵と戦うときの曲(空なら曲なし)")]
+        [Tooltip("この敵と戦うときの曲(空なら曲なし)。下の Music Loop を入れるときは、最初の1回だけ流れる部分(イントロ)")]
         public AudioClip music;
 
-        [Tooltip("曲の何秒目に、最初の拍(1拍目)が来るか(千夜さんに聞いた値)")]
+        [Tooltip("★イントロのあとに、くり返し流す部分(boss_BGM_loop など)。空なら Music をくり返す")]
+        public AudioClip musicLoop;
+
+        [Tooltip("曲の何秒目に、最初の拍(1拍目)が来るか(秒。千夜さんに聞いた値。曲がないときは0)")]
         [Min(0f)] public float firstBeatOffset = 0f;
+
+        [Tooltip("★この敵が登場するときの音(enemy_in、ボスは boss_in)")]
+        public AudioClip appearSound;
     }
+
+    [Header("Start")]
+    [Tooltip("★ゲーム開始と同時に、バトルを始めるか。タイトル画面(GameFlow)を使うときはオフにする")]
+    [SerializeField] private bool autoStart = true;
 
     [Header("Enemies (in order)")]
     [Tooltip("出てくる順番に並べる(1体目・2体目・3体目)")]
     [SerializeField] private EnemyEntry[] enemies;
 
-    [Tooltip("敵が立つ場所。空なら (0, 0.2, 2.5)、プレイヤーの方を向く")]
+    [Header("Spawn Position")]
+    [Tooltip("★オン=プレイヤーの正面に、プレイヤーの方を向けて出す(おすすめ)/オフ=下の Spawn Point に出す")]
+    [SerializeField] private bool spawnInFrontOfPlayer = true;
+
+    [Tooltip("プレイヤーの目(CenterEyeAnchor)。空なら Main Camera")]
+    [SerializeField] private Transform playerHead;
+
+    [Tooltip("★プレイヤーから何メートル先に出すか")]
+    [SerializeField, Min(0.5f)] private float spawnDistance = 2.5f;
+
+    [Tooltip("★敵の足元の高さ(メートル。ヘッドセットでは0が床)")]
+    [SerializeField] private float spawnHeight = 0f;
+
+    [Tooltip("★敵が後ろを向いてしまうときは 180 にする(モデルの正面の向きが逆のとき)")]
+    [SerializeField] private float faceYawOffset = 0f;
+
+    [Tooltip("Spawn In Front Of Player がオフのときに、敵が立つ場所")]
     [SerializeField] private Transform spawnPoint;
 
     [Header("Appear (下からせり上がる)")]
@@ -63,6 +89,13 @@ public class BattleSequence : MonoBehaviour
     [Tooltip("登場が終わってから、曲と拍が始まるまでの時間")]
     [SerializeField, Min(0.1f)] private float waitBeforeMusic = 0.5f;
 
+    [Header("Rhythm Calibration")]
+    [Tooltip("★全部の拍を、曲に対してどれだけ遅らせるか(秒)。拍が曲より早く感じたらプラス、遅く感じたらマイナス。Bluetoothイヤホンは0.15〜0.25くらい")]
+    [SerializeField, Range(-0.5f, 0.5f)] private float audioLatency = 0f;
+
+    [Tooltip("★敵を倒したときに、曲を消していく時間(秒)。0ならすぐ止める")]
+    [SerializeField, Min(0f)] private float musicFadeOutTime = 1.5f;
+
     [Tooltip("最後の敵のやられ演出が終わってから、「勝ち」を出すまでの時間")]
     [SerializeField, Min(0f)] private float waitBeforeWin = 1f;
 
@@ -74,6 +107,34 @@ public class BattleSequence : MonoBehaviour
 
     [Tooltip("曲を鳴らす Audio Source(GameManager に付ける。Play On Awake はオフ)")]
     [SerializeField] private AudioSource musicSource;
+
+    [Header("Sound Effects")]
+    [Tooltip("★効果音を鳴らす Audio Source(BGM用とは別のもの。Play On Awake はオフ)")]
+    [SerializeField] private AudioSource sfxSource;
+
+    [Tooltip("★敵を倒したときの音(beat_enemy)")]
+    [SerializeField] private AudioClip enemyDefeatedSound;
+
+    [Tooltip("★全部倒して勝ったときの音(win)")]
+    [SerializeField] private AudioClip winSound;
+
+    [Tooltip("★負けたときの音(lose)")]
+    [SerializeField] private AudioClip loseSound;
+
+    [Tooltip("★やり直すときの音(retry)")]
+    [SerializeField] private AudioClip retrySound;
+
+    [Tooltip("★プレイヤーが撃たれたときの音(damage)")]
+    [SerializeField] private AudioClip playerDamageSound;
+
+    [Tooltip("★敵が撃たれたときの音(空なら鳴らさない)")]
+    [SerializeField] private AudioClip enemyDamageSound;
+
+    [Tooltip("★HPが少なくなったときの音(alert_lowHP)")]
+    [SerializeField] private AudioClip lowHpSound;
+
+    [Tooltip("★この量以下になったら、HPが少ない音を鳴らす(1 = ハート半分。2 = ハート1つ)")]
+    [SerializeField, Min(1)] private int lowHpUnits = 2;
 
     [Header("Give Up")]
     [Tooltip("「諦める」でもどるシーンの名前(タイトル画面ができたら入れる。空なら今のシーンを最初からやり直す)")]
@@ -110,6 +171,24 @@ public class BattleSequence : MonoBehaviour
     public bool WaitingForRetry { get; private set; }
 
     private Coroutine running;
+    private Coroutine fadeRoutine;
+    private float musicVolume = -1f;
+    private AudioSource musicLoopSource;
+
+    /// <summary>ループ部分を鳴らす Audio Source(BGM用と同じ設定で、自動で作る)</summary>
+    private AudioSource GetLoopSource()
+    {
+        if (musicLoopSource == null)
+        {
+            musicLoopSource = musicSource.gameObject.AddComponent<AudioSource>();
+            musicLoopSource.playOnAwake = false;
+            musicLoopSource.volume = musicSource.volume;
+            musicLoopSource.outputAudioMixerGroup = musicSource.outputAudioMixerGroup;
+            musicLoopSource.spatialBlend = musicSource.spatialBlend;
+        }
+        return musicLoopSource;
+    }
+    private int lastPlayerUnits;
 
     // ===================================================================
 
@@ -120,9 +199,16 @@ public class BattleSequence : MonoBehaviour
         if (playerHealth == null && playerActions != null) playerHealth = playerActions.GetComponent<Health>();
         if (resultDisplay == null) resultDisplay = FindAnyObjectByType<ResultDisplay>();
 
+        if (musicSource != null)
+        {
+            musicVolume = musicSource.volume;
+        }
+
         if (playerHealth != null)
         {
             playerHealth.onDied.AddListener(OnPlayerDied);
+            playerHealth.onDamaged.AddListener(OnPlayerDamaged);
+            lastPlayerUnits = playerHealth.CurrentUnits;
         }
 
         if (enemies == null || enemies.Length == 0)
@@ -131,7 +217,36 @@ public class BattleSequence : MonoBehaviour
             return;
         }
 
+        if (autoStart)
+        {
+            BeginBattle();
+        }
+        else
+        {
+            // タイトル画面の間は、拍を止めておく
+            StartCoroutine(StopClockNextFrame());
+        }
+    }
+
+    /// <summary>★1体目からバトルを始める(タイトル画面から呼ぶ)</summary>
+    public void BeginBattle()
+    {
+        if (enemies == null || enemies.Length == 0)
+        {
+            return;
+        }
+        if (running != null)
+        {
+            StopCoroutine(running);
+        }
+        WaitingForRetry = false;
         running = StartCoroutine(StartBattle(0, waitBeforeFirstEnemy));
+    }
+
+    private IEnumerator StopClockNextFrame()
+    {
+        yield return null;
+        StopMusicAndClock();
     }
 
     private void Update()
@@ -198,6 +313,7 @@ public class BattleSequence : MonoBehaviour
         Vector3 startPosition = position - Vector3.up * riseDistance;
         CurrentEnemy = Instantiate(entry.prefab, startPosition, rotation);
         CurrentEnemy.name = entry.prefab.name;
+        PlaySfx(entry.appearSound);
         Debug.Log($"{index + 1}体目の敵「{CurrentEnemy.name}」が登場!(BPM {entry.bpm})");
 
         if (appearEffectPrefab != null)
@@ -224,11 +340,27 @@ public class BattleSequence : MonoBehaviour
         }
         CurrentEnemy.transform.position = position;
 
+        // ★位置を調べるための記録(出す場所・敵の位置・見た目の位置)
+        Transform visual = EnemyHitFeedback.FindVisual(CurrentEnemy.transform);
+        Renderer body = CurrentEnemy.GetComponentInChildren<SkinnedMeshRenderer>();
+        string headInfo = playerHead != null ? playerHead.position.ToString("F2") : "なし";
+        Debug.Log($"[位置] 出し方:{(spawnInFrontOfPlayer ? "プレイヤーの正面" : spawnPoint != null ? "Spawn Point「" + spawnPoint.name + "」" : "決まった場所")} / 出す場所:{position.ToString("F2")} / 敵の位置:{CurrentEnemy.transform.position.ToString("F2")} / visual の位置:{visual.position.ToString("F2")} / 体の見た目の中心:{(body != null ? body.bounds.center.ToString("F2") : "なし")} / プレイヤーの目:{headInfo}");
+
         // 倒されたときの知らせを受け取る
         Health enemyHealth = CurrentEnemy.GetComponent<Health>();
         if (enemyHealth != null)
         {
             enemyHealth.onDied.AddListener(OnEnemyDied);
+            // ★敵が撃たれたときの音(HPが減ったときだけ)
+            int lastEnemyUnits = enemyHealth.CurrentUnits;
+            enemyHealth.onDamaged.AddListener((current, max) =>
+            {
+                if (current < lastEnemyUnits && current > 0)
+                {
+                    PlaySfx(enemyDamageSound);
+                }
+                lastEnemyUnits = current;
+            });
         }
         EnemyDeath enemyDeath = CurrentEnemy.GetComponent<EnemyDeath>();
         if (enemyDeath != null)
@@ -250,6 +382,25 @@ public class BattleSequence : MonoBehaviour
 
     private void GetSpawnPose(out Vector3 position, out Quaternion rotation)
     {
+        // ★プレイヤーの正面に、プレイヤーの方を向けて出す
+        if (spawnInFrontOfPlayer)
+        {
+            if (playerHead == null && Camera.main != null)
+            {
+                playerHead = Camera.main.transform;
+            }
+            Vector3 headPosition = playerHead != null ? playerHead.position : Vector3.zero;
+            Vector3 forward = playerHead != null ? Vector3.ProjectOnPlane(playerHead.forward, Vector3.up).normalized : Vector3.forward;
+            if (forward == Vector3.zero)
+            {
+                forward = Vector3.forward;
+            }
+
+            position = new Vector3(headPosition.x, spawnHeight, headPosition.z) + forward * spawnDistance;
+            rotation = Quaternion.LookRotation(-forward) * Quaternion.Euler(0f, faceYawOffset, 0f);
+            return;
+        }
+
         if (spawnPoint != null)
         {
             position = spawnPoint.position;
@@ -278,12 +429,27 @@ public class BattleSequence : MonoBehaviour
         if (musicSource != null && entry.music != null)
         {
             musicSource.clip = entry.music;
-            musicSource.loop = true;
-            musicSource.PlayScheduled(startTime);
+            if (entry.musicLoop == null)
+            {
+                musicSource.loop = true;
+                musicSource.PlayScheduled(startTime);
+            }
+            else
+            {
+                // ★イントロを1回流して、終わった瞬間にループ部分をつなげる(すき間が出ないように時刻で予約する)
+                musicSource.loop = false;
+                musicSource.PlayScheduled(startTime);
+
+                AudioSource loopSource = GetLoopSource();
+                loopSource.clip = entry.musicLoop;
+                loopSource.loop = true;
+                double introLength = (double)entry.music.samples / entry.music.frequency;
+                loopSource.PlayScheduled(startTime + introLength);
+            }
         }
 
         // 曲の「最初の拍」の時刻に、拍を合わせる
-        beatClock.StartClockAt(startTime + entry.firstBeatOffset);
+        beatClock.StartClockAt(startTime + entry.firstBeatOffset + audioLatency);
     }
 
     private void StopMusicAndClock()
@@ -292,10 +458,47 @@ public class BattleSequence : MonoBehaviour
         {
             beatClock.StopClock();
         }
-        if (musicSource != null)
+        if (fadeRoutine != null)
         {
-            musicSource.Stop();
+            StopCoroutine(fadeRoutine);
+            fadeRoutine = null;
         }
+        StopSource(musicSource);
+        StopSource(musicLoopSource);
+    }
+
+    /// <summary>★止める(予約されている再生も取り消して、音量を元に戻す)</summary>
+    private void StopSource(AudioSource source)
+    {
+        if (source == null)
+        {
+            return;
+        }
+        if (source.clip != null)
+        {
+            source.SetScheduledEndTime(AudioSettings.dspTime);
+        }
+        source.Stop();
+        source.clip = null;
+        source.volume = musicVolume > 0f ? musicVolume : source.volume;
+    }
+
+    /// <summary>★曲を少しずつ小さくして止める</summary>
+    private IEnumerator FadeOutMusic()
+    {
+        float start = musicSource != null ? musicSource.volume : 1f;
+        float elapsed = 0f;
+        while (elapsed < musicFadeOutTime)
+        {
+            float volume = Mathf.Lerp(start, 0f, elapsed / musicFadeOutTime);
+            if (musicSource != null) musicSource.volume = volume;
+            if (musicLoopSource != null) musicLoopSource.volume = volume;
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        fadeRoutine = null;
+        StopSource(musicSource);
+        StopSource(musicLoopSource);
     }
 
     // ─────────────────────────────────────────────
@@ -303,10 +506,24 @@ public class BattleSequence : MonoBehaviour
 
     private void OnEnemyDied()
     {
+        PlaySfx(enemyDefeatedSound);
+
         // 倒れている間は、拍を止める(次の敵まで技の判定をしない)
         if (beatClock != null)
         {
             beatClock.StopClock();
+        }
+
+        // ★曲を少しずつ消す(休憩の間は静かにする)
+        if (musicFadeOutTime > 0f)
+        {
+            if (fadeRoutine != null) StopCoroutine(fadeRoutine);
+            fadeRoutine = StartCoroutine(FadeOutMusic());
+        }
+        else
+        {
+            StopSource(musicSource);
+            StopSource(musicLoopSource);
         }
     }
 
@@ -336,6 +553,7 @@ public class BattleSequence : MonoBehaviour
         }
         StopMusicAndClock();
         Debug.Log("全部の敵を倒した!勝ち!");
+        PlaySfx(winSound);
         if (resultDisplay != null)
         {
             resultDisplay.ShowWin();
@@ -355,6 +573,7 @@ public class BattleSequence : MonoBehaviour
         }
         WaitingForRetry = true;
         StopMusicAndClock();
+        PlaySfx(loseSound);
 
         if (resultDisplay != null && !resultDisplay.IsDecided)
         {
@@ -389,7 +608,30 @@ public class BattleSequence : MonoBehaviour
         }
 
         Debug.Log($"やり直し:{CurrentIndex + 1}体目から");
+        PlaySfx(retrySound);
         running = StartCoroutine(StartBattle(CurrentIndex, 0.5f));
+    }
+
+    /// <summary>★HPが減って、少なくなったら音を鳴らす(回復したときは鳴らさない)</summary>
+    private void OnPlayerDamaged(int current, int max)
+    {
+        if (current < lastPlayerUnits)
+        {
+            PlaySfx(playerDamageSound);
+            if (current > 0 && current <= lowHpUnits)
+            {
+                PlaySfx(lowHpSound);
+            }
+        }
+        lastPlayerUnits = current;
+    }
+
+    private void PlaySfx(AudioClip clip)
+    {
+        if (sfxSource != null && clip != null)
+        {
+            sfxSource.PlayOneShot(clip);
+        }
     }
 
     /// <summary>諦める:タイトルへ戻る</summary>

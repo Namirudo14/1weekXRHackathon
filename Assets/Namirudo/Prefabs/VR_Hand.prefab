@@ -60,6 +60,22 @@ PrefabInstance:
       propertyPath: animationLength
       value: 0.5
       objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: guardWeight
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: chargeWeight
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: fingerGunWeight
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: bigMoveChanceWhenReady
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 8170128053961187671, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_Name
       value: VR_Hand
@@ -91,15 +107,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9168305819858316911, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.00346
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9168305819858316911, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.2304
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9168305819858316911, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.44374
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9168305819858316911, guid: 0f59b5200e79d40708c6bb9b9ae0e005, type: 3}
       propertyPath: m_LocalRotation.w

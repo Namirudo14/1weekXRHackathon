@@ -41,6 +41,16 @@ public class EnemyBrain : MonoBehaviour
     [Tooltip("ハンドパワーが溜まっているとき、大技を出す確率(0〜1)")]
     [SerializeField, Range(0f, 1f)] private float bigMoveChanceWhenReady = 0.7f;
 
+    [Header("Smart (読み合い。強い敵用)")]
+    [Tooltip("★プレイヤーのハンドパワー1つにつき、ガードの割合をこれだけ増やす(0なら増やさない)")]
+    [SerializeField, Min(0f)] private float guardBonusPerPlayerHandPower = 0f;
+
+    [Tooltip("★プレイヤーのハンドパワーが満タン(大技が撃てる)のとき、ガードの割合をさらにこれだけ増やす")]
+    [SerializeField, Min(0f)] private float guardBonusWhenPlayerFull = 0f;
+
+    [Tooltip("★自分のハンドパワーが満タンでも、溜めを出すか(オフなら満タンのときは溜めない)")]
+    [SerializeField] private bool chargeEvenWhenFull = false;
+
     [Header("Opening Pattern (tutorial)")]
     [Tooltip("★最初に、この順番で技を出す(チュートリアル用)。全部出し終わったら、上の割合でランダムに出す。空ならはじめからランダム")]
     [SerializeField] private BattleAction[] openingPattern;
@@ -221,9 +231,12 @@ public class EnemyBrain : MonoBehaviour
         ClearTelegraph();
     }
 
+    private PlayerActions player;
+
     private void Start()
     {
         onHandPowerChanged?.Invoke(HandPower, maxHandPower);
+        player = FindAnyObjectByType<PlayerActions>();
     }
 
     private void OnBeat(int beatInBar)
@@ -283,8 +296,20 @@ public class EnemyBrain : MonoBehaviour
 
     private BattleAction PickByWeight()
     {
-        float charge = HandPower >= maxHandPower ? 0f : chargeWeight; // 満タンなら溜めない
-        float total = fingerGunWeight + guardWeight + charge;
+        float charge = HandPower >= maxHandPower && !chargeEvenWhenFull ? 0f : chargeWeight; // 満タンなら溜めない(設定でオン/オフ)
+
+        // ★プレイヤーのハンドパワーが多いほど、ガードしやすくする(大技を警戒する)
+        float guard = guardWeight;
+        if (player != null)
+        {
+            guard += guardBonusPerPlayerHandPower * player.HandPower;
+            if (player.HandPower >= player.MaxHandPower)
+            {
+                guard += guardBonusWhenPlayerFull;
+            }
+        }
+
+        float total = fingerGunWeight + guard + charge;
         if (total <= 0f)
         {
             return BattleAction.None;
@@ -296,7 +321,7 @@ public class EnemyBrain : MonoBehaviour
             return BattleAction.FingerGun;
         }
         roll -= fingerGunWeight;
-        if (roll < guardWeight)
+        if (roll < guard)
         {
             return BattleAction.Guard;
         }
@@ -522,6 +547,7 @@ public class EnemyBrain : MonoBehaviour
 
         Vector3 position = effectPoint != null ? effectPoint.position : transform.position + Vector3.up;
         GameObject effect = Instantiate(prefab, position, transform.rotation);
+        VisualShot.MakeVisualOnly(effect); // ★当たり判定があっても外す(敵が自分に当てないように)
         if (lifetime > 0f)
         {
             Destroy(effect, lifetime);

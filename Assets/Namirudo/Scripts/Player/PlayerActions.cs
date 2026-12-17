@@ -187,6 +187,18 @@ public class PlayerActions : MonoBehaviour
     [SerializeField] private AudioClip guardSound;
     [SerializeField] private AudioClip chargeSound;
 
+    [Tooltip("★ハンドパワーが満タンになったときの音(charge_max)")]
+    [SerializeField] private AudioClip chargeMaxSound;
+
+    [Tooltip("★判定の時間に、技のポーズが認識できたときの音(rhythm_success)")]
+    [SerializeField] private AudioClip judgeSuccessSound;
+
+    [Tooltip("★判定の時間に、どの技のポーズも認識できなかったときの音(rhythm_failed)")]
+    [SerializeField] private AudioClip judgeFailedSound;
+
+    [Tooltip("★失敗の音を鳴らすか(うるさく感じたらオフ)")]
+    [SerializeField] private bool playJudgeFailedSound = true;
+
     // ─────────────────────────────────────────────
     [Header("Debug Display (optional)")]
     [Tooltip("左手の指銃の形を認識したら表示するもの(小さな球など)")]
@@ -428,6 +440,36 @@ public class PlayerActions : MonoBehaviour
     /// その位置(手、または両手の真ん中)を敵に向けているか。
     /// side:右手=1、左手=-1、両手の真ん中=0(胸の真ん中から見る)
     /// </summary>
+    /// <summary>
+    /// ★指銃の形の手で、その場所を指しているか(タイトル画面などのボタン用)
+    /// </summary>
+    /// <param name="point">狙う場所</param>
+    /// <param name="maxAngle">どのくらいずれていても「指している」とみなすか(度)</param>
+    public bool IsFingerGunPointingAt(Vector3 point, float maxAngle)
+    {
+        if (head == null)
+        {
+            return false;
+        }
+        return (rawRightFingerGunShape && IsPointingAt(rightHand, 1f, point, maxAngle))
+            || (rawLeftFingerGunShape && IsPointingAt(leftHand, -1f, point, maxAngle));
+    }
+
+    private bool IsPointingAt(Transform hand, float side, Vector3 point, float maxAngle)
+    {
+        if (hand == null)
+        {
+            return false;
+        }
+        Vector3 shoulder = head.TransformPoint(new Vector3(shoulderOffset.x * side, shoulderOffset.y, shoulderOffset.z));
+        Vector3 toHand = hand.position - shoulder;
+        if (toHand.magnitude < minArmReach)
+        {
+            return false;
+        }
+        return Vector3.Angle(toHand, point - shoulder) <= maxAngle;
+    }
+
     private bool IsAimingFrom(Vector3 handPosition, float side)
     {
         if (head == null || target == null)
@@ -496,6 +538,17 @@ public class PlayerActions : MonoBehaviour
         }
 
         Debug.Log($"判定:{ActionName(CurrentAction)}");
+
+        // ★判定の音:ポーズが認識できたら成功の音、できなかったら失敗の音
+        if (CurrentAction != BattleAction.None)
+        {
+            PlaySound(judgeSuccessSound);
+        }
+        else if (playJudgeFailedSound)
+        {
+            PlaySound(judgeFailedSound);
+        }
+
         onActionDecided?.Invoke(CurrentAction);
     }
 
@@ -573,8 +626,13 @@ public class PlayerActions : MonoBehaviour
                 }
                 else
                 {
+                    // ★満タンになるときは、溜めの音の代わりに満タンの音(charge_max)だけを鳴らす(重ならないように)
+                    bool becomesFull = HandPower + 1 >= maxHandPower && HandPower < maxHandPower && chargeMaxSound != null;
                     SetHandPower(HandPower + 1);
-                    PlaySound(chargeSound);
+                    if (!becomesFull)
+                    {
+                        PlaySound(chargeSound);
+                    }
                     SpawnChargeEffect();
                     Debug.Log($"溜め!自分のハンドパワー:{HandPower} / {maxHandPower}");
                 }
@@ -725,8 +783,15 @@ public class PlayerActions : MonoBehaviour
 
     private void SetHandPower(int value)
     {
+        int before = HandPower;
         HandPower = Mathf.Clamp(value, 0, maxHandPower);
         onHandPowerChanged?.Invoke(HandPower, maxHandPower);
+
+        // ★満タンになった瞬間に音を鳴らす
+        if (before < maxHandPower && HandPower >= maxHandPower)
+        {
+            PlaySound(chargeMaxSound);
+        }
     }
 
     /// <summary>

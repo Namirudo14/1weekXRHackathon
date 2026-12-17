@@ -164,7 +164,7 @@ Transform:
   m_GameObject: {fileID: 8170128053961187671}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.12867, y: 0.83979, z: 2.28041}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -349,22 +349,24 @@ MonoBehaviour:
   animator: {fileID: 0}
   attackTriggerName: Attack
   bigAttackTriggerName: AttackBig
-  fingerGunEffectPrefab: {fileID: 2950521306223194706, guid: 2f7704c12c3664678a93fc28be78defe, type: 3}
+  guardTriggerName: Guard
+  chargeTriggerName: Charge
+  fingerGunEffectPrefab: {fileID: 103513667370884630, guid: bc2620309c40c46398d9b5c8456a65af, type: 3}
   bigMoveEffectPrefab: {fileID: 6263125838423493328, guid: fba9128a75041445fa5adf07981e6401, type: 3}
   guardEffectPrefab: {fileID: 4898395786727776446, guid: b0791ad86cc2f474693dd3b4ee90e8f1, type: 3}
   chargeEffectPrefab: {fileID: 8773584322757056110, guid: 7e6791ceb971f4f28bfa7bb70c8ebc9d, type: 3}
-  fingerGunBulletPrefab: {fileID: 103513667370884630, guid: bc2620309c40c46398d9b5c8456a65af, type: 3}
+  fingerGunBulletPrefab: {fileID: 2950521306223194706, guid: 2f7704c12c3664678a93fc28be78defe, type: 3}
   bigMoveBulletPrefab: {fileID: 0}
   playerHitEffectPrefab: {fileID: 2694763756998345164, guid: 459ceace37aa44a5f9c1036f18c23bb8, type: 3}
-  shotSpeed: 8
+  shotSpeed: 25
   shotDelay: 0
   effectPoint: {fileID: 0}
   effectLifetime: 2
   audioSource: {fileID: 6863285551585622856}
-  fingerGunSound: {fileID: 0}
-  bigMoveSound: {fileID: 0}
-  guardSound: {fileID: 0}
-  chargeSound: {fileID: 0}
+  fingerGunSound: {fileID: 8300000, guid: b061a46dccaa44e2981d05de7db713be, type: 3}
+  bigMoveSound: {fileID: 8300000, guid: d9b986335aeee4a7eb6c32243c20e8a6, type: 3}
+  guardSound: {fileID: 8300000, guid: fe5ba8f9a41cb41e7a6218b828aefdbf, type: 3}
+  chargeSound: {fileID: 8300000, guid: f96005f159a104503a84733ef4e6a3d3, type: 3}
   onActionDecided:
     m_PersistentCalls:
       m_Calls: []

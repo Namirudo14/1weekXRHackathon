@@ -35,8 +35,8 @@ public class VisualShot : MonoBehaviour
         mover.StartCoroutine(mover.Fly(from, to, Mathf.Max(0.1f, speed), arriveEffect, effectLifetime, onArrive));
     }
 
-    /// <summary>当たり判定と、勝手に飛ぶ仕組みを外す</summary>
-    private static void MakeVisualOnly(GameObject shot)
+    /// <summary>当たり判定と、勝手に飛ぶ仕組みを外す(見た目だけのエフェクトにする)</summary>
+    public static void MakeVisualOnly(GameObject shot)
     {
         foreach (Projectile projectile in shot.GetComponentsInChildren<Projectile>(true))
         {
