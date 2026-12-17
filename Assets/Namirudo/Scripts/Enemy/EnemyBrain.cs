@@ -94,6 +94,12 @@ public class EnemyBrain : MonoBehaviour
     [Tooltip("大技のときの合図(Trigger)の名前")]
     [SerializeField] private string bigAttackTriggerName = "AttackBig";
 
+    [Tooltip("★ガードのときの合図の名前(Animator にこの合図がない敵では、何もしない)")]
+    [SerializeField] private string guardTriggerName = "Guard";
+
+    [Tooltip("★溜めのときの合図の名前(Animator にこの合図がない敵では、何もしない)")]
+    [SerializeField] private string chargeTriggerName = "Charge";
+
     [Header("Visual Effects (optional)")]
     [Tooltip("指銃を撃った瞬間に、敵の手元に出るエフェクト(Shot_Enemy)")]
     [SerializeField] private GameObject fingerGunEffectPrefab;
@@ -405,6 +411,7 @@ public class EnemyBrain : MonoBehaviour
                 break;
 
             case BattleAction.Charge:
+                SetTrigger(chargeTriggerName);
                 // ★攻撃を受けたら溜めは失敗(ハンドパワーは増えない)
                 if (hitByPlayer)
                 {
@@ -420,6 +427,7 @@ public class EnemyBrain : MonoBehaviour
                 break;
 
             case BattleAction.Guard:
+                SetTrigger(guardTriggerName);
                 SpawnEffect(guardEffectPrefab, effectLifetime);
                 PlaySound(guardSound);
                 break;
@@ -489,9 +497,19 @@ public class EnemyBrain : MonoBehaviour
 
     private void SetTrigger(string triggerName)
     {
-        if (animator != null && !string.IsNullOrEmpty(triggerName))
+        if (animator == null || string.IsNullOrEmpty(triggerName))
         {
-            animator.SetTrigger(triggerName);
+            return;
+        }
+
+        // ★その合図が Animator にあるときだけ出す(ない敵で、警告が出続けないようにする)
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type == AnimatorControllerParameterType.Trigger && parameter.name == triggerName)
+            {
+                animator.SetTrigger(triggerName);
+                return;
+            }
         }
     }
 

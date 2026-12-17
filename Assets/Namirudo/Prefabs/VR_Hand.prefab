@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1706810840433537515, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: playHitAnimation
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -47,6 +51,14 @@ PrefabInstance:
     - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5840637421080066577, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: fallBack
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5840637421080066577, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: animationLength
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 8170128053961187671, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_Name

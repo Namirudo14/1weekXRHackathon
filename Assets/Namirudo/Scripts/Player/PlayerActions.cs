@@ -695,6 +695,30 @@ public class PlayerActions : MonoBehaviour
     /// <summary>ハンドパワーの最大数</summary>
     public int MaxHandPower => maxHandPower;
 
+    /// <summary>★判定の時間の始まり(何拍目から)</summary>
+    public float JudgeWindowStart => judgeWindowStart;
+
+    /// <summary>★判定の時間の終わり(何拍目まで)</summary>
+    public float JudgeWindowEnd => judgeWindowEnd;
+
+    /// <summary>★この小節の技がもう決まったか</summary>
+    public bool IsDecidedThisBar => decidedThisBar;
+
+    /// <summary>
+    /// ★今この瞬間に、どの技のポーズになっているか(表示用。優先順位はガード>溜め>大技>指銃)
+    /// </summary>
+    public BattleAction LivePose
+    {
+        get
+        {
+            if (rawGuard) return BattleAction.Guard;
+            if (rawCharge) return BattleAction.Charge;
+            if (rawBigMove && HandPower >= handPowerForBigMove) return BattleAction.BigMove;
+            if (rawLeftFingerGun || rawRightFingerGun) return BattleAction.FingerGun;
+            return BattleAction.None;
+        }
+    }
+
     /// <summary>★大技の構えがどこまで進んだか(0〜1)。UIで「溜まっていく輪」などを見せるのに使う</summary>
     public float BigMoveHoldProgress =>
         HandPower >= handPowerForBigMove && bigMoveHoldTime > 0f ? Mathf.Clamp01(bigMoveHeld / bigMoveHoldTime) : 0f;
