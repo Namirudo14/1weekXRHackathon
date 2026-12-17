@@ -41,6 +41,10 @@ public class EnemyBrain : MonoBehaviour
     [Tooltip("ハンドパワーが溜まっているとき、大技を出す確率(0〜1)")]
     [SerializeField, Range(0f, 1f)] private float bigMoveChanceWhenReady = 0.7f;
 
+    [Header("Opening Pattern (tutorial)")]
+    [Tooltip("★最初に、この順番で技を出す(チュートリアル用)。全部出し終わったら、上の割合でランダムに出す。空ならはじめからランダム")]
+    [SerializeField] private BattleAction[] openingPattern;
+
     [Header("Hand Power")]
     [Tooltip("大技に必要なハンドパワーの数")]
     [SerializeField, Min(1)] private int handPowerForBigMove = 3;
@@ -169,6 +173,7 @@ public class EnemyBrain : MonoBehaviour
 
     private Health selfHealth;
     private int barCount;
+    private int patternIndex;
     private GameObject currentTelegraph;
 
     // ===================================================================
@@ -245,6 +250,15 @@ public class EnemyBrain : MonoBehaviour
         if (barCount <= waitBarsAtStart || !CanFight)
         {
             CurrentAction = BattleAction.None;
+            return;
+        }
+
+        // ★最初は、決めた順番で技を出す(チュートリアル用)
+        if (openingPattern != null && patternIndex < openingPattern.Length)
+        {
+            CurrentAction = openingPattern[patternIndex];
+            patternIndex++;
+            onActionDecided?.Invoke(CurrentAction);
             return;
         }
 

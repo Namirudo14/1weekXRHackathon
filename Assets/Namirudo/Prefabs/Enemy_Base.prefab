@@ -31,6 +31,107 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2571668339376295048}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7140222296163043674
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1527165978698442863}
+  - component: {fileID: 1440684557805131844}
+  - component: {fileID: 8961990427821203387}
+  - component: {fileID: 6562614930506595100}
+  m_Layer: 0
+  m_Name: EnemyHUD
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1527165978698442863
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7140222296163043674}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.002, y: 0.002, z: 0.002}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2571668339376295048}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 2.2}
+  m_SizeDelta: {x: 400, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!223 &1440684557805131844
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7140222296163043674}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &8961990427821203387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7140222296163043674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 0
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 800, y: 600}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 1
+--- !u!114 &6562614930506595100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7140222296163043674}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &8170128053961187671
 GameObject:
   m_ObjectHideFlags: 0
@@ -68,6 +169,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2753660282027306977}
+  - {fileID: 1527165978698442863}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6352240385775937395
@@ -228,6 +330,7 @@ MonoBehaviour:
   guardWeight: 20
   chargeWeight: 30
   bigMoveChanceWhenReady: 0.7
+  openingPattern: 
   handPowerForBigMove: 3
   maxHandPower: 3
   fingerGunDamage: 1
@@ -246,13 +349,13 @@ MonoBehaviour:
   animator: {fileID: 0}
   attackTriggerName: Attack
   bigAttackTriggerName: AttackBig
-  fingerGunEffectPrefab: {fileID: 0}
-  bigMoveEffectPrefab: {fileID: 0}
-  guardEffectPrefab: {fileID: 0}
-  chargeEffectPrefab: {fileID: 0}
-  fingerGunBulletPrefab: {fileID: 0}
+  fingerGunEffectPrefab: {fileID: 2950521306223194706, guid: 2f7704c12c3664678a93fc28be78defe, type: 3}
+  bigMoveEffectPrefab: {fileID: 6263125838423493328, guid: fba9128a75041445fa5adf07981e6401, type: 3}
+  guardEffectPrefab: {fileID: 4898395786727776446, guid: b0791ad86cc2f474693dd3b4ee90e8f1, type: 3}
+  chargeEffectPrefab: {fileID: 8773584322757056110, guid: 7e6791ceb971f4f28bfa7bb70c8ebc9d, type: 3}
+  fingerGunBulletPrefab: {fileID: 103513667370884630, guid: bc2620309c40c46398d9b5c8456a65af, type: 3}
   bigMoveBulletPrefab: {fileID: 0}
-  playerHitEffectPrefab: {fileID: 0}
+  playerHitEffectPrefab: {fileID: 2694763756998345164, guid: 459ceace37aa44a5f9c1036f18c23bb8, type: 3}
   shotSpeed: 8
   shotDelay: 0
   effectPoint: {fileID: 0}
@@ -287,17 +390,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TelegraphGlow
   enemyBrain: {fileID: 0}
-  targetRenderers: []
-  glowMaterial: {fileID: 0}
+  intensityPropertyName: _Intensity
   colorPropertyName: _BaseColor
+  glowIntensity: 3
+  fadeInTime: 0.1
   fingerGunColor: {r: 1, g: 0.9, b: 0.2, a: 1}
-  guardColor: {r: 0.3, g: 0.6, b: 1, a: 1}
-  chargeColor: {r: 0.3, g: 1, b: 0.4, a: 1}
   bigMoveColor: {r: 1, g: 0.2, b: 0.2, a: 1}
-  fingerGunMaterial: {fileID: 0}
-  guardMaterial: {fileID: 0}
-  chargeMaterial: {fileID: 0}
-  bigMoveMaterial: {fileID: 0}
+  chargeColor: {r: 0.3, g: 1, b: 0.4, a: 1}
+  guardColor: {r: 0.3, g: 0.6, b: 1, a: 1}
 --- !u!136 &3597852973905671260
 CapsuleCollider:
   m_ObjectHideFlags: 0

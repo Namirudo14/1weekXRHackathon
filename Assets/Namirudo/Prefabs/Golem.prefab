@@ -110,6 +110,70 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3597852973905671260, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_Height
+      value: 2.2161274
+      objectReference: {fileID: 0}
+    - target: {fileID: 3597852973905671260, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_Radius
+      value: 1.0221254
+      objectReference: {fileID: 0}
+    - target: {fileID: 3597852973905671260, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_Center.x
+      value: -0.12091792
+      objectReference: {fileID: 0}
+    - target: {fileID: 3597852973905671260, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_Center.y
+      value: 0.41349673
+      objectReference: {fileID: 0}
+    - target: {fileID: 3597852973905671260, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_Center.z
+      value: 0.6389319
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: guardWeight
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: chargeWeight
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: fingerGunWeight
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: bigMoveChanceWhenReady
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: openingPattern.Array.size
+      value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[0]'
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[1]'
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[2]'
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[3]'
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[4]'
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: 'openingPattern.Array.data[5]'
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 8170128053961187671, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_Name
       value: Golem

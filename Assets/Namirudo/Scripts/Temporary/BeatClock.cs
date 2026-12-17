@@ -71,6 +71,17 @@ public class BeatClock : MonoBehaviour
         IsRunning = true;
     }
 
+    /// <summary>
+    /// ★決めた時刻(AudioSettings.dspTime)に、最初の拍が来るように動かし始める。
+    /// 曲と拍をぴったり合わせるときに使う(BattleSequence から呼ぶ)。
+    /// </summary>
+    public void StartClockAt(double firstBeatDspTime)
+    {
+        startDspTime = firstBeatDspTime;
+        BeatCount = 0;
+        IsRunning = true;
+    }
+
     /// <summary>メトロノームを止める</summary>
     public void StopClock()
     {

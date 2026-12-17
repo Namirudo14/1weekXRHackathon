@@ -511,6 +511,15 @@ public class PlayerActions : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// ★次の敵と戦う前に、ハンドパワーを0にして、技の判定もリセットする(BattleSequence から呼ぶ)
+    /// </summary>
+    public void ResetForBattle()
+    {
+        SetHandPower(0);
+        ResetBar();
+    }
+
     private void ResetBar()
     {
         CurrentAction = BattleAction.None;

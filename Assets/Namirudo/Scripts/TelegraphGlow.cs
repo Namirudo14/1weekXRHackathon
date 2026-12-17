@@ -4,13 +4,13 @@ using UnityEngine;
 /// <summary>
 /// 予兆のときに、敵の縁を光らせる。Enemy Brain と同じオブジェクト(敵の土台)に付ける。
 ///
-/// しくみ:
-///   予兆が始まったら、敵の見た目(Renderer)に「光るマテリアル」を重ねる。
-///   予兆が終わったら(技を出したら)、重ねたマテリアルを外す。
+/// しくみ(もちよもさんの Rim_Glow_Mat 用):
+///   敵のモデルには、縁が光るマテリアル(Rim_Glow_Mat)が2枚目として付いている。
+///   ふだんは「光の強さ(_Intensity)」が 0 で見えない。
+///   予兆が始まったら、技の色(_RimColor)にして強さを上げる。技を出したら 0 に戻す。
 ///
-/// マテリアルの用意のしかた(どちらか):
-///   A:光るマテリアルを1つだけ入れる → 技ごとの色(Color)で光らせる
-///   B:技ごとに4つのマテリアルを入れる → そのまま使う(色はマテリアルのまま)
+/// 色を変えるのは「その敵のマテリアルだけ」なので、ほかの敵や元のマテリアルのファイルは変わらない。
+/// Rim_Glow_Mat が付いていない敵(マスターハンドなど)では、何もしない。
 /// </summary>
 public class TelegraphGlow : MonoBehaviour
 {
@@ -18,32 +18,29 @@ public class TelegraphGlow : MonoBehaviour
     [Tooltip("敵の頭脳。空なら同じオブジェクトか親から探す")]
     [SerializeField] private EnemyBrain enemyBrain;
 
-    [Tooltip("光らせる見た目。空なら子の中から全部探す(エフェクトは除く)")]
-    [SerializeField] private Renderer[] targetRenderers;
+    [Header("Material Property Names (from もちよも)")]
+    [Tooltip("光の強さの名前")]
+    [SerializeField] private string intensityPropertyName = "_Intensity";
 
-    [Header("A: One Material + Colors")]
-    [Tooltip("縁が光るマテリアル(もちよもさんが作るもの)")]
-    [SerializeField] private Material glowMaterial;
+    [Tooltip("光の色の名前")]
+    [SerializeField] private string colorPropertyName = "_RimColor";
 
-    [Tooltip("マテリアルの「色」の名前。Shader Graph で作った場合は、もちよもさんに名前を聞いて入れる(例:_BaseColor、_RimColor)")]
-    [SerializeField] private string colorPropertyName = "_BaseColor";
+    [Header("Glow")]
+    [Tooltip("予兆のときの光の強さ(もちよもさんの目安は3。実機で沈むなら上げる。10だと体全体が染まる)")]
+    [SerializeField, Min(0f)] private float glowIntensity = 3f;
 
-    [SerializeField] private Color fingerGunColor = new Color(1f, 0.9f, 0.2f);
-    [SerializeField] private Color guardColor = new Color(0.3f, 0.6f, 1f);
-    [SerializeField] private Color chargeColor = new Color(0.3f, 1f, 0.4f);
-    [SerializeField] private Color bigMoveColor = new Color(1f, 0.2f, 0.2f);
+    [Tooltip("光り始めるときに、強さを上げていく時間(秒)。0なら一瞬で光る")]
+    [SerializeField, Min(0f)] private float fadeInTime = 0.1f;
 
-    [Header("B: One Material per Action (optional)")]
-    [Tooltip("技ごとのマテリアル。入っている技は、Aの色ではなくこちらを使う")]
-    [SerializeField] private Material fingerGunMaterial;
-    [SerializeField] private Material guardMaterial;
-    [SerializeField] private Material chargeMaterial;
-    [SerializeField] private Material bigMoveMaterial;
+    [Header("Colors (技アイコンと同じ色)")]
+    [SerializeField] private Color fingerGunColor = new Color32(8, 90, 255, 255);
+    [SerializeField] private Color bigMoveColor = new Color32(255, 23, 25, 255);
+    [SerializeField] private Color chargeColor = new Color32(0, 147, 22, 255);
+    [SerializeField] private Color guardColor = new Color32(255, 136, 6, 255);
 
-    private readonly List<Renderer> renderers = new List<Renderer>();
-    private readonly List<Material[]> originalMaterials = new List<Material[]>();
-    private readonly Dictionary<BattleAction, Material> colorMaterials = new Dictionary<BattleAction, Material>();
-    private bool glowing;
+    private readonly List<Material> rimMaterials = new List<Material>();
+    private float currentIntensity;
+    private float targetIntensity;
 
     private void Awake()
     {
@@ -55,30 +52,29 @@ public class TelegraphGlow : MonoBehaviour
 
     private void Start()
     {
-        // 光らせる見た目を集める(エフェクトは除く)
-        Renderer[] found = targetRenderers != null && targetRenderers.Length > 0
-            ? targetRenderers
-            : GetComponentsInChildren<Renderer>(true);
-
-        foreach (Renderer r in found)
+        // 子の見た目の中から、縁が光るマテリアルを探す
+        // (renderer.materials は、その敵専用のコピーを返すので、元のファイルは変わらない)
+        foreach (Renderer r in GetComponentsInChildren<Renderer>(true))
         {
-            if (r == null || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer)
+            if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer)
             {
                 continue;
             }
-            renderers.Add(r);
+            foreach (Material m in r.materials)
+            {
+                if (m != null && m.HasProperty(intensityPropertyName) && m.HasProperty(colorPropertyName))
+                {
+                    rimMaterials.Add(m);
+                }
+            }
         }
 
-        // 元のマテリアルを覚えておく(Start で覚えるのは、被弾演出が Awake でマテリアルを用意したあとにするため)
-        foreach (Renderer r in renderers)
+        if (rimMaterials.Count == 0)
         {
-            originalMaterials.Add(r.sharedMaterials);
+            Debug.Log($"{name}:縁が光るマテリアルが見つからないので、予兆の光は出しません(マスターハンドなら正常です)");
         }
 
-        if (glowMaterial != null && !glowMaterial.HasProperty(colorPropertyName))
-        {
-            Debug.LogWarning($"{name}:光るマテリアルに「{colorPropertyName}」という色がありません。Color Property Name を確認してください");
-        }
+        SetIntensity(0f);
     }
 
     private void OnEnable()
@@ -108,89 +104,57 @@ public class TelegraphGlow : MonoBehaviour
         Hide();
     }
 
-    private void OnDestroy()
+    private void Update()
     {
-        foreach (Material m in colorMaterials.Values)
+        if (Mathf.Approximately(currentIntensity, targetIntensity))
         {
-            if (m != null)
-            {
-                Destroy(m);
-            }
+            return;
+        }
+
+        // 光り始めは少しずつ、消えるときは一瞬で
+        if (targetIntensity > currentIntensity && fadeInTime > 0f)
+        {
+            float step = glowIntensity / fadeInTime * Time.deltaTime;
+            SetIntensity(Mathf.MoveTowards(currentIntensity, targetIntensity, step));
+        }
+        else
+        {
+            SetIntensity(targetIntensity);
         }
     }
 
     /// <summary>光らせる(予兆の始まり)</summary>
     public void Show(BattleAction action)
     {
-        Material glow = MaterialFor(action);
-        if (glow == null)
+        Color color = ColorFor(action);
+        foreach (Material m in rimMaterials)
         {
-            return;
+            m.SetColor(colorPropertyName, color);
         }
-
-        for (int i = 0; i < renderers.Count; i++)
+        targetIntensity = glowIntensity;
+        if (fadeInTime <= 0f)
         {
-            if (renderers[i] == null)
-            {
-                continue;
-            }
-            Material[] original = originalMaterials[i];
-            Material[] withGlow = new Material[original.Length + 1];
-            original.CopyTo(withGlow, 0);
-            withGlow[original.Length] = glow; // いちばん最後に重ねる
-            renderers[i].sharedMaterials = withGlow;
+            SetIntensity(glowIntensity);
         }
-        glowing = true;
     }
 
     /// <summary>光を消す(予兆の終わり)</summary>
     public void Hide()
     {
-        if (!glowing)
-        {
-            return;
-        }
-        for (int i = 0; i < renderers.Count; i++)
-        {
-            if (renderers[i] != null)
-            {
-                renderers[i].sharedMaterials = originalMaterials[i];
-            }
-        }
-        glowing = false;
+        targetIntensity = 0f;
+        SetIntensity(0f);
     }
 
-    private Material MaterialFor(BattleAction action)
+    private void SetIntensity(float value)
     {
-        // B:技ごとのマテリアルがあれば、それを使う
-        Material perAction = action switch
+        currentIntensity = value;
+        foreach (Material m in rimMaterials)
         {
-            BattleAction.FingerGun => fingerGunMaterial,
-            BattleAction.Guard => guardMaterial,
-            BattleAction.Charge => chargeMaterial,
-            BattleAction.BigMove => bigMoveMaterial,
-            _ => null,
-        };
-        if (perAction != null)
-        {
-            return perAction;
-        }
-
-        // A:1つのマテリアルを、技ごとの色にして使う(色ごとに1回だけ作る)
-        if (glowMaterial == null)
-        {
-            return null;
-        }
-        if (!colorMaterials.TryGetValue(action, out Material colored) || colored == null)
-        {
-            colored = new Material(glowMaterial) { name = $"{glowMaterial.name} ({action})" };
-            if (colored.HasProperty(colorPropertyName))
+            if (m != null)
             {
-                colored.SetColor(colorPropertyName, ColorFor(action));
+                m.SetFloat(intensityPropertyName, value);
             }
-            colorMaterials[action] = colored;
         }
-        return colored;
     }
 
     private Color ColorFor(BattleAction action)
