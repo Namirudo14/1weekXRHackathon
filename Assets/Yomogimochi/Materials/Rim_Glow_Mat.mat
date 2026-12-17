@@ -43,7 +43,7 @@ Material:
     - _QueueOffset: 0
     - _XRMotionVectorsPass: 1
     m_Colors:
-    - _RimColor: {r: 0, g: 0.1982423, b: 0.6415094, a: 1}
+    - _RimColor: {r: 0.000303527, g: 0.5775805, b: 0.084376216, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5796323960993839039
