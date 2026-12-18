@@ -26,6 +26,16 @@ public class MenuTarget : MonoBehaviour
     [Tooltip("どのくらいずれていても「指している」とみなすか(度)。大きいほど当てやすい")]
     [SerializeField, Range(1f, 45f)] private float maxAngle = 12f;
 
+    [Header("Gaze (look to select)")]
+    [Tooltip("★オン=指銃でなくても、ボタンを見つめ続けると選べる(負けた画面・勝った画面のボタン用。タイトルのロゴはオフのまま)")]
+    [SerializeField] private bool allowGaze = false;
+
+    [Tooltip("顔の正面から何度以内なら「見ている」とみなすか")]
+    [SerializeField, Range(1f, 30f)] private float gazeAngle = 8f;
+
+    [Tooltip("見つめたまま、何秒たったら選んだことにするか")]
+    [SerializeField, Min(0.1f)] private float gazeHoldTime = 1.5f;
+
     [Header("Feedback (optional)")]
     [Tooltip("狙っている間に溜まっていく輪(Image の Image Type を Filled、Fill Method を Radial 360)")]
     [SerializeField] private Image holdRing;
@@ -47,7 +57,8 @@ public class MenuTarget : MonoBehaviour
     [Tooltip("選ばれたとき(撃たれたとき)にすること")]
     public UnityEvent onSelected;
 
-    private float held;
+    private float held;      // 0〜1 の進み具合
+    private Transform head;
 
     private void OnEnable()
     {
@@ -60,6 +71,10 @@ public class MenuTarget : MonoBehaviour
         if (playerActions == null)
         {
             playerActions = FindAnyObjectByType<PlayerActions>();
+        }
+        if (Camera.main != null)
+        {
+            head = Camera.main.transform;
         }
     }
 
@@ -76,11 +91,24 @@ public class MenuTarget : MonoBehaviour
 
         bool pointing = !locked && playerActions != null
             && playerActions.IsFingerGunPointingAt(transform.position, maxAngle);
+        bool gazing = !locked && allowGaze && IsGazing();
 
-        held = pointing ? held + Time.deltaTime : 0f;
-        UpdateFeedback(pointing);
+        // 指銃なら Hold Time 秒、見つめるだけなら Gaze Hold Time 秒で 1(=選ぶ)になる
+        if (pointing)
+        {
+            held += holdTime > 0f ? Time.deltaTime / holdTime : 1f;
+        }
+        else if (gazing)
+        {
+            held += Time.deltaTime / gazeHoldTime;
+        }
+        else
+        {
+            held = 0f;
+        }
+        UpdateFeedback(pointing || gazing);
 
-        if (pointing && held >= holdTime)
+        if ((pointing || gazing) && held >= 1f)
         {
             Select();
         }
@@ -91,12 +119,26 @@ public class MenuTarget : MonoBehaviour
         if (holdRing != null)
         {
             holdRing.enabled = pointing;
-            holdRing.fillAmount = holdTime > 0f ? Mathf.Clamp01(held / holdTime) : 1f;
+            holdRing.fillAmount = Mathf.Clamp01(held);
         }
         if (hoverHighlight != null && hoverHighlight.activeSelf != pointing)
         {
             hoverHighlight.SetActive(pointing);
         }
+    }
+
+    /// <summary>顔の正面で、このボタンを見ているか</summary>
+    private bool IsGazing()
+    {
+        if (head == null)
+        {
+            if (Camera.main == null)
+            {
+                return false;
+            }
+            head = Camera.main.transform;
+        }
+        return Vector3.Angle(head.forward, transform.position - head.position) <= gazeAngle;
     }
 
     /// <summary>選ぶ(撃たれた)</summary>

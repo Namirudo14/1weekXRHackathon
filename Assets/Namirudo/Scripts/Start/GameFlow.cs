@@ -27,6 +27,16 @@ public class GameFlow : MonoBehaviour
     [Tooltip("負けたあとに出すボタンの入れ物(「やり直す」「諦める」)")]
     [SerializeField] private GameObject loseMenuRoot;
 
+    [Header("Title Parts (optional)")]
+    [Tooltip("★タイトルで出しておく案内([SHOOT THE TITLE])。撃ったら隠す")]
+    [SerializeField] private GameObject shootHint;
+
+    [Tooltip("★撃ったあとに出す表示([ACCEPT])")]
+    [SerializeField] private GameObject acceptMark;
+
+    [Tooltip("★[ACCEPT] を見せてから、バトルを始めるまでの時間(秒)")]
+    [SerializeField, Min(0f)] private float acceptDuration = 1f;
+
     [Tooltip("タイトル画面の間は隠すもの(PlayerHUD など)")]
     [SerializeField] private GameObject[] hideOnTitle;
 
@@ -45,6 +55,12 @@ public class GameFlow : MonoBehaviour
 
     [Tooltip("ボタン(やり直す・諦める・タイトルへ)の高さ(目の高さから。メートル)")]
     [SerializeField] private float menuHeight = -0.3f;
+
+    [Tooltip("★表示している間、ゆっくり目の前についてくるか(ヘッドセットで見失わないように)")]
+    [SerializeField] private bool followHead = true;
+
+    [Tooltip("★ついてくる速さ(大きいほど速い)")]
+    [SerializeField, Min(0.1f)] private float followSpeed = 2f;
 
     [Header("Timing (seconds)")]
     [Tooltip("画面が変わってから、ボタンが反応しない時間")]
@@ -83,12 +99,55 @@ public class GameFlow : MonoBehaviour
         StartCoroutine(ShowTitleAfterTracking());
     }
 
-    /// <summary>ヘッドセットの位置が取れるまで少し待ってから、タイトルを出す</summary>
+    /// <summary>ヘッドセットの位置が取れるまで待ってから、タイトルを出す</summary>
     private IEnumerator ShowTitleAfterTracking()
     {
         SetActive(titleRoot, false);
         yield return new WaitForSeconds(0.5f);
+
+        // ★ヘッドセットの位置が取れる(目の高さが床より上になる)まで、最大3秒待つ
+        float waited = 0f;
+        while (head != null && head.position.y < 0.3f && waited < 3f && Application.platform == RuntimePlatform.Android)
+        {
+            waited += Time.deltaTime;
+            yield return null;
+        }
         ShowTitle();
+    }
+
+    private void Update()
+    {
+        if (!followHead || !placeInFrontOfPlayer || head == null)
+        {
+            return;
+        }
+        Follow(titleRoot, titleHeight);
+        Follow(winMenuRoot, menuHeight);
+        Follow(loseMenuRoot, menuHeight);
+    }
+
+    /// <summary>★表示している間、目の前の位置にゆっくり近づける</summary>
+    private void Follow(GameObject target, float height)
+    {
+        if (target == null || !target.activeSelf)
+        {
+            return;
+        }
+        GetFrontPose(height, out Vector3 position, out Quaternion rotation);
+        float t = 1f - Mathf.Exp(-followSpeed * Time.deltaTime);
+        target.transform.position = Vector3.Lerp(target.transform.position, position, t);
+        target.transform.rotation = Quaternion.Slerp(target.transform.rotation, rotation, t);
+    }
+
+    private void GetFrontPose(float height, out Vector3 position, out Quaternion rotation)
+    {
+        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+        if (forward == Vector3.zero)
+        {
+            forward = Vector3.forward;
+        }
+        position = head.position + forward * distance + Vector3.up * height;
+        rotation = Quaternion.LookRotation(forward);
     }
 
     // ─────────────────────────────────────────────
@@ -96,6 +155,9 @@ public class GameFlow : MonoBehaviour
 
     private void ShowTitle()
     {
+        starting = false;
+        SetActive(shootHint, true);
+        SetActive(acceptMark, false);
         PlaceInFront(titleRoot, titleHeight);
         SetActive(titleRoot, true);
         SetActive(winMenuRoot, false);
@@ -107,9 +169,28 @@ public class GameFlow : MonoBehaviour
     /// <summary>タイトルのロゴを撃ったとき:バトルを始める</summary>
     public void StartGame()
     {
+        if (starting)
+        {
+            return;
+        }
+        starting = true;
+        StartCoroutine(StartGameRoutine());
+    }
+
+    /// <summary>★[ACCEPT] を少し見せてから、バトルを始める</summary>
+    private IEnumerator StartGameRoutine()
+    {
+        LockInput();
+        SetActive(shootHint, false);
+        SetActive(acceptMark, true);
+        if (acceptMark != null && acceptDuration > 0f)
+        {
+            yield return new WaitForSeconds(acceptDuration);
+        }
+
+        SetActive(acceptMark, false);
         SetActive(titleRoot, false);
         SetHideOnTitle(true);
-        LockInput();
         if (battleSequence != null)
         {
             battleSequence.BeginBattle();
@@ -160,14 +241,12 @@ public class GameFlow : MonoBehaviour
         {
             return;
         }
-        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
-        if (forward == Vector3.zero)
-        {
-            forward = Vector3.forward;
-        }
-        target.transform.position = head.position + forward * distance + Vector3.up * height;
-        target.transform.rotation = Quaternion.LookRotation(forward);
+        GetFrontPose(height, out Vector3 position, out Quaternion rotation);
+        target.transform.position = position;
+        target.transform.rotation = rotation;
     }
+
+    private bool starting;
 
     private void LockInput()
     {

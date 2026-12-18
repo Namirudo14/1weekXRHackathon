@@ -83,6 +83,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2571668339376295048, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -142,21 +154,29 @@ PrefabInstance:
       propertyPath: m_Center.z
       value: 0.6389319
       objectReference: {fileID: 0}
+    - target: {fileID: 6352240385775937395, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: maxHearts
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: guardWeight
       value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: chargeWeight
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: fingerGunWeight
-      value: 70
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
+      propertyPath: chargeEvenWhenFull
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: bigMoveChanceWhenReady
-      value: 0.5
+      value: 0.1
       objectReference: {fileID: 0}
     - target: {fileID: 6414301513710788225, guid: 5931d7d148ad146f384bfa4a620e3e4b, type: 3}
       propertyPath: openingPattern.Array.size
